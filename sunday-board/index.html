@@ -559,7 +559,7 @@ function guillotine(){
   const low=al.length?al[al.length-1]:null;
   let h=`<h1>${esc(lname(l))}: ${s&&s.alive?`${pc(s.me)} to survive Week ${S.week}`:'you were chopped'}</h1>
   <p class="sub">${al.length} teams alive · lowest score this week is cut · your FAAB $${me.faab} of $${l.settings.waiver_budget}</p>
-  <h2>Live scoreboard <small>sorted by projected final · yellow line = chop line</small></h2>
+  <h2>Live scoreboard <small>sorted by projected final · red dashed line = chop line</small></h2>
   <div class="gboard">${al.map((t,i)=>{const T=M.teams[t.rid],c=s?s.chop[t.rid]:0;
     return `<div class="grow ${T.me?'me':''} ${i===al.length-1?'low':''}"><span class="rk">${i+1}</span><span class="tn">${esc(T.name)}${T.me?' <span class="pill good">You</span>':''}<br><span class="muted">${dots(t.cnt)} · $${T.faab} FAAB</span></span>
     <span class="gs"><b class="num">${f1(t.act)}</b><span class="muted">→ ${f1(t.live)}</span></span>
