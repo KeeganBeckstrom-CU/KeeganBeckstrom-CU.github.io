@@ -13,7 +13,7 @@
   .eyebrow{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em}
   h1{margin:4px 0 2px;font-size:30px}
   .sub{color:var(--muted);font-size:14px;margin:0 0 22px}
-  .cta{width:100%;border:0;border-radius:12px;background:var(--acc);color:var(--accd);font-size:18px;font-weight:800;padding:18px 14px;cursor:pointer}
+  .cta{display:block;text-align:center;text-decoration:none;width:100%;border:0;border-radius:12px;background:var(--acc);color:var(--accd);font-size:18px;font-weight:800;padding:18px 14px;cursor:pointer}
   .cta small{display:block;font-size:13px;font-weight:600;margin-top:2px}
   .hint{color:var(--muted);font-size:13px;margin:10px 2px 24px}
   .item{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 10px;margin-bottom:10px}
@@ -36,16 +36,8 @@
   <h1>Equipment Request</h1>
   <p class="sub">Prepared by Coach Keegan Beckstrom · December 3, 2026</p>
 
-  <form method="POST" action="https://www.amazon.com/gp/aws/cart/add.html" target="_top">
-    <input type="hidden" name="ASIN.1" value="B07C7H66KJ"><input type="hidden" name="Quantity.1" value="1">
-    <input type="hidden" name="ASIN.2" value="B00XM2MXK8"><input type="hidden" name="Quantity.2" value="3">
-    <input type="hidden" name="ASIN.3" value="B09MZWF4VX"><input type="hidden" name="Quantity.3" value="2">
-    <input type="hidden" name="ASIN.4" value="B09XR9Y7N2"><input type="hidden" name="Quantity.4" value="1">
-    <input type="hidden" name="ASIN.5" value="B08XSLR63G"><input type="hidden" name="Quantity.5" value="1">
-    <input type="hidden" name="ASIN.6" value="B09NL5SQX6"><input type="hidden" name="Quantity.6" value="1">
-    <button class="cta" type="submit">ADD ALL 9 ITEMS TO MY AMAZON CART<small>Estimated $349.70</small></button>
-  </form>
-  <p class="hint">Amazon will show the items first — tap <b>Add to Cart</b> (or <b>Continue</b>) on that page to finish. Works best on a computer or in Safari/Chrome; if the Amazon app opens instead, use the individual links below.</p>
+  <a class="cta" href="https://www.amazon.com/hz/wishlist/ls/26JCQQ71ZICRJ?ref_=wl_share">OPEN THE AMAZON LIST<small>Estimated $349.70</small></a>
+  <p class="hint">Tap <b>Add to Cart</b> on each item in the list, matching the quantity under "Needs" (3 foam rollers, 2 plyo ball packs). Purchased items get marked off the list.</p>
 
   <div class="item"><img src="item1.jpg" alt=""><div class="info"><div class="name">Velocity Lacrosse Balls</div><div class="opt">12-pack · White · Practice ball</div><a href="https://www.amazon.com/dp/B07C7H66KJ">View on Amazon ›</a></div><div class="nums"><div class="qty">×1</div><div class="each">$33.99 each</div><div class="line">$33.99</div></div></div>
   <div class="item"><img src="item2.jpg" alt=""><div class="info"><div class="name">Amazon Basics High-Density Foam Roller</div><div class="opt">18 inch · Black</div><a href="https://www.amazon.com/dp/B00XM2MXK8">View on Amazon ›</a></div><div class="nums"><div class="qty">×3</div><div class="each">$13.49 each</div><div class="line">$40.47</div></div></div>
