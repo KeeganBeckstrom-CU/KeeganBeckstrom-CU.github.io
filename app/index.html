@@ -4,34 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Main Frame</title>
-<meta name="theme-color" content="#0b0d12">
-<link rel="icon" href="../icons/basepaths.png">
+<meta name="theme-color" content="#0a0e14">
+<link rel="icon" href="../icons/mainframe.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/mainframe-180.png">
 <style>
-  :root{--bg:#0b0d12;--card:#151922;--card2:#1b2130;--line:#262d3d;--text:#eef1f7;--muted:#8a93a8;--gold:#d4a13a;--purple:#6b2fc4;--green:#4cc38a}
+  :root{--bg:#0a0e14;--card:#121923;--card2:#1a2330;--line:#263243;--text:#eef1f7;--muted:#8a93a8;--accent:#a5f3fc;--slate:#334155;--green:#4cc38a}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
-       background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(107,47,196,.28),transparent 70%);background-attachment:fixed}
+       background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(95,199,214,.16),transparent 70%);background-attachment:fixed}
   main{max-width:560px;margin:0 auto;padding:20px 20px calc(48px + env(safe-area-inset-bottom))}
   .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 0;margin-bottom:14px}
   .back:hover{color:var(--text)}
   .hero{text-align:center;margin-bottom:22px}
-  .hero .icwrap{width:96px;height:96px;margin:0 auto 14px;border-radius:24px;padding:3px;background:linear-gradient(135deg,var(--gold),var(--purple));box-shadow:0 10px 40px rgba(107,47,196,.35)}
+  .hero .icwrap{width:96px;height:96px;margin:0 auto 14px;border-radius:24px;padding:3px;background:linear-gradient(135deg,var(--accent),var(--slate));box-shadow:0 10px 40px rgba(95,199,214,.25)}
   .hero img{width:100%;height:100%;border-radius:21px;object-fit:cover;display:block;background:var(--card2)}
-  .hero .grp{font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);font-weight:700}
+  .hero .grp{font-size:11.5px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);font-weight:700}
   .hero h1{font-size:26px;font-weight:750;letter-spacing:-.4px;margin-top:4px}
   .hero .sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.45}
-  .wip{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);border:1px solid rgba(212,161,58,.45);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:4px}
+  .wip{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);border:1px solid rgba(165,243,252,.45);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:4px}
   .updated{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--muted)}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
-  .primary{background:linear-gradient(135deg,#e2b04a,var(--gold));color:#1a1206;box-shadow:0 6px 24px rgba(212,161,58,.25)}
+  .primary{background:linear-gradient(135deg,#e0fbff,var(--accent) 55%,#5fc7d6);color:#06202a;box-shadow:0 6px 24px rgba(165,243,252,.2)}
   .primary:active{transform:scale(.985)}
   .secondary{background:var(--card);color:var(--text);border:1px solid var(--line);margin-top:10px;font-size:14.5px;padding:12px}
   .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
   .act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--text);font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
-  .act:hover{background:var(--card2);border-color:#3a4358}
-  .act svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);margin:28px 4px 10px;font-weight:700}
+  .act:hover{background:var(--card2);border-color:#3a4a5e}
+  .act svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);margin:28px 4px 10px;font-weight:700}
   .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .tile .v{font-size:22px;font-weight:750;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
@@ -45,20 +46,20 @@
   .log div:first-child{border-top:0}
   .log time{color:var(--muted);font-size:12px;flex:none;width:52px;padding-top:1px}
   .note{color:var(--muted);font-size:12.5px;padding:4px}
-  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--card2);border:1px solid var(--gold);color:var(--text);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:.2s;pointer-events:none;z-index:9}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--card2);border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:.2s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .sheet{position:fixed;inset:0;background:rgba(5,6,10,.72);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:8}
   .sheet.on{display:flex}
   .sheet .box{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
   .sheet h3{font-size:18px;margin-bottom:6px}
   .sheet p{color:var(--muted);font-size:13.5px;line-height:1.5}
-  .qr{display:inline-block;margin:18px auto 8px;padding:14px;border-radius:18px;background:#e9e4d8;border:3px solid var(--gold)}
+  .qr{display:inline-block;margin:18px auto 8px;padding:14px;border-radius:18px;background:#e6f6f9;border:3px solid var(--accent)}
   .qr img,.qr canvas{display:block;width:200px;height:200px}
   .steps{text-align:left;margin-top:14px;display:grid;gap:10px}
   .steps div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
-  .steps b{color:var(--gold)}
+  .steps b{color:var(--accent)}
   .missing{text-align:center;padding:80px 0;color:var(--muted)}
-  .missing a{color:var(--gold)}
+  .missing a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ async function copyLink(){
 }
 function showQR(){
   openSheet(`<h3>${esc(A.name)}</h3><p>Point a phone camera at this to open the app.</p><div class="qr" id="qrBox"></div><p style="word-break:break-all">${esc(appUrl())}</p>`);
-  if (window.QRCode) new QRCode($("#qrBox"), {text:appUrl(), width:400, height:400, colorDark:"#0b0d12", colorLight:"#e9e4d8", correctLevel:QRCode.CorrectLevel.M});
+  if (window.QRCode) new QRCode($("#qrBox"), {text:appUrl(), width:400, height:400, colorDark:"#0b0d12", colorLight:"#e6f6f9", correctLevel:QRCode.CorrectLevel.M});
   else $("#qrBox").textContent = "QR code couldn't load. Check the connection.";
 }
 function showHome(){

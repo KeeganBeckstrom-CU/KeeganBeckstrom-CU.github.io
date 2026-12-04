@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#243142"/><stop offset=".6" stop-color="#141b25"/><stop offset="1" stop-color="#0a0e14"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0fbff"/><stop offset="1" stop-color="#5fc7d6"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="10" y="10" width="492" height="492" rx="104" fill="none" stroke="url(#gold)" stroke-width="8" opacity=".9"/>
+<g filter="url(#glow)" stroke="url(#gold)" fill="none" stroke-width="7" stroke-linecap="round">
+<path d="M256 404 L380 280 L256 156 L132 280 Z"/><path d="M256 404 V300 M380 280 H320 M132 280 H192 M256 156 V220" opacity=".8"/>
+<path d="M320 280 v-40 h-30 M192 280 v40 h30" stroke-width="5" opacity=".7"/></g>
+<circle cx="256" cy="280" r="26" fill="#334155" stroke="url(#gold)" stroke-width="6" filter="url(#soft)"/>
+<rect x="239" y="387" width="34" height="34" rx="6" transform="rotate(45 256 404)" fill="#141c27" stroke="#e0fbff" stroke-width="6" filter="url(#soft)"/><rect x="363" y="263" width="34" height="34" rx="6" transform="rotate(45 380 280)" fill="#141c27" stroke="#e0fbff" stroke-width="6" filter="url(#soft)"/><rect x="239" y="139" width="34" height="34" rx="6" transform="rotate(45 256 156)" fill="#141c27" stroke="#e0fbff" stroke-width="6" filter="url(#soft)"/><rect x="115" y="263" width="34" height="34" rx="6" transform="rotate(45 132 280)" fill="#141c27" stroke="#e0fbff" stroke-width="6" filter="url(#soft)"/>
+<circle cx="256" cy="300" r="7" fill="#e0fbff"/><circle cx="320" cy="280" r="7" fill="#e0fbff"/><circle cx="192" cy="280" r="7" fill="#e0fbff"/><circle cx="256" cy="220" r="7" fill="#e0fbff"/><circle cx="290" cy="240" r="7" fill="#e0fbff"/><circle cx="222" cy="320" r="7" fill="#e0fbff"/></svg>

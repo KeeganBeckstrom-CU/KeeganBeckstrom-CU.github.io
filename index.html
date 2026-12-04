@@ -5,26 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Main Frame · Keegan Beckstrom</title>
 <meta name="description" content="Main Frame: all of Keegan Beckstrom's apps in one place.">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#0a0e14">
 <meta name="apple-mobile-web-app-title" content="Main Frame">
-<link rel="apple-touch-icon" href="icons/basepaths.png">
-<link rel="icon" href="icons/basepaths.png">
+<link rel="apple-touch-icon" href="icons/mainframe-180.png">
+<link rel="icon" href="icons/mainframe.svg" type="image/svg+xml">
+<link rel="icon" href="icons/mainframe-32.png" sizes="32x32">
 <style>
-  :root{--bg:#0b0d12;--card:#151922;--card2:#1b2130;--line:#262d3d;--text:#eef1f7;--muted:#8a93a8;--gold:#d4a13a;--purple:#6b2fc4}
+  :root{--bg:#0a0e14;--card:#121923;--card2:#1a2330;--line:#263243;--text:#eef1f7;--muted:#8a93a8;--accent:#a5f3fc;--slate:#334155}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
-       background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(107,47,196,.28),transparent 70%);background-attachment:fixed}
+       background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(95,199,214,.16),transparent 70%);background-attachment:fixed}
   main{max-width:560px;margin:0 auto;padding:48px 20px calc(48px + env(safe-area-inset-bottom))}
   header{text-align:center;margin-bottom:32px}
   .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-weight:800;font-size:30px;letter-spacing:-1px;
-          background:linear-gradient(135deg,var(--purple),#2a1257);border:2px solid var(--gold);color:#fff}
+          background:linear-gradient(135deg,#243142,#0f1620);border:2px solid var(--accent);color:#fff}
   h1{font-size:24px;font-weight:750;letter-spacing:-.3px}
   .tag{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5}
-  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold);margin:28px 4px 10px;font-weight:700}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);margin:28px 4px 10px;font-weight:700}
   .list{display:flex;flex-direction:column;gap:10px}
   a.link{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;
          color:inherit;text-decoration:none;transition:transform .15s,background .15s,border-color .15s}
-  a.link:hover{background:var(--card2);border-color:#3a4358;transform:translateY(-1px)}
+  a.link:hover{background:var(--card2);border-color:#3a4a5e;transform:translateY(-1px)}
   a.link:active{transform:scale(.985)}
   .ic{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:var(--card2);border:1px solid var(--line)}
   .ic.txt{display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
@@ -32,14 +33,15 @@
   .t b{display:block;font-size:15.5px;font-weight:650}
   .t span{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .arr{color:var(--muted);font-size:18px}
-  .wip{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);border:1px solid rgba(212,161,58,.45);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+  .wip{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);border:1px solid rgba(165,243,252,.45);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:2px}
+  .logo{width:92px;height:92px;display:block;margin:0 auto 14px;filter:drop-shadow(0 8px 28px rgba(95,199,214,.3))}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="avatar">KB</div>
+    <img class="logo" src="icons/mainframe.svg" alt="Main Frame">
     <h1>Main Frame</h1>
     <p class="tag">Keegan Beckstrom · BigDawgz 12U · Walled Lake Northern · Cleary University</p>
   </header>
