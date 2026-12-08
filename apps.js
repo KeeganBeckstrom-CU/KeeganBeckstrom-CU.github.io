@@ -59,6 +59,10 @@ window.MF_APPS = [
     url:"Timlin-HQ/", repo:"Timlin-HQ",
     about:"Home efficiency app." },
 
+  { id:"the-record", group:"News & Politics", name:"The Record", sub:"Fact-checked stories · Congress votes · who funds who", icon:"the-record.png",
+    url:"the-record/", repo:"KeeganBeckstrom-CU.github.io", path:"the-record",
+    about:"Posts from the feed checked against the facts, in plain language: what happened, where it stands now, how the news covered it and how it affects you. Plus how every member of Congress voted and who funds them, from Voteview and FEC records." },
+
   { id:"basepaths-next", group:"Work in progress", wip:"Test build", name:"Basepaths", sub:"Try new Basepaths changes before families see them", icon:"basepaths.png",
     url:"bigdawgz-dugout-next/", repo:"bigdawgz-dugout-next",
     about:"The Basepaths test copy. New changes land here first, running on sample data, before they go to the real app." },

@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Record</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 aria-hidden=%22true%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ffd60a%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2223%22 fill=%22%23111418%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2217.5%22 fill=%22none%22 stroke=%22%233a3f46%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2211%22 fill=%22%23ffd60a%22/%3E%3Cpath d=%22M26.5 32.5l4 4 7.5-8.5%22 fill=%22none%22 stroke=%22%23111418%22 stroke-width=%223.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffd60a">
+<meta name="description" content="Fact-checked stories, every vote in Congress, and who funds each politician. In plain language.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="The Record">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Record">
+<meta property="og:description" content="Fact-checked stories, every vote in Congress, and who funds each politician. In plain language.">
+<meta property="og:url" content="https://keeganbeckstrom-cu.github.io/the-record/">
+<meta property="og:image" content="https://keeganbeckstrom-cu.github.io/the-record/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A civic accountability website on the Trump administration's second term. Readers browse colorful topic pages built from real social media posts, see each post next to a plain-language summary, how it affects them and how left, center and right news outlets covered it, and look up every member of Congress's full voting record by state with party-crossing trends. Bright topic icons, red and blue vote bars and yellow highlighter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer: friendly, bright, basic words, every claim checkable
+   IDEA a news feed you scroll, where each post gets "flipped over" to show the receipts underneath
+   PICTURE the real saved post beside its plain-English answer; the House hemicycle on the home page
+   COLOUR white paper, ink #111418, Democrat blue, Republican red, highlighter yellow, and one bold colour per topic
+   TYPE Public Sans (the US government's own typeface) 900 titles, 400/500 text
+   LAYOUT colour hero band with topic icons; story = post left, answers right; phone stacks post, answer, details */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1215);--ink:light-dark(#111418,#eef0f2);--mut:light-dark(#59616a,#a2abb4);--rule:light-dark(#e0e4e8,#2a3036);--panel:light-dark(#f3f4f6,#181c21);--D:light-dark(#2459d1,#6f97ff);--R:light-dark(#d2302a,#ff6b63);--C:light-dark(#7a52c7,#b39cf0);--hl:#ffe14a;--hlink:#111418;--ok:light-dark(#12804a,#4fd18b);--t:#111418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--mut);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(5vw,16px);border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo .mark{width:32px;height:32px;flex:none}.logo span{background:var(--hl);color:var(--hlink);padding:0 5px}
+nav.main{display:flex;flex-wrap:wrap;gap:4px}
+nav.main a{text-decoration:none;padding:8px 11px;border-radius:99px;font-weight:600;font-size:15px}
+nav.main a.on{background:var(--ink);color:var(--bg)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 16px 6px 12px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);font-weight:800;cursor:pointer}
+.back:hover{background:var(--ink);color:var(--bg)}
+.backbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.crumb{font-size:15px;color:var(--mut)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:800}
+.lede{font-size:19px;max-width:66ch}
+.mut{color:var(--mut)}.small{font-size:15px}
+mark{background:var(--hl);color:var(--hlink);padding:0 3px}
+.hero{background:var(--t);color:#fff}
+.hero .lede{color:#fff}
+.hero mark{background:var(--hl)}
+.ticons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ticons a{display:flex;align-items:center;gap:8px;text-decoration:none;background:#ffffff1f;border-radius:99px;padding:6px 14px 6px 6px;font-weight:700;font-size:15px;color:#fff}
+.ticons a:hover{background:#ffffff38}
+.ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tc,#fff);color:#fff}
+.ic svg{width:20px;height:20px}
+.ic.big{width:64px;height:64px}.ic.big svg{width:36px;height:36px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:2px solid currentColor;margin-top:22px}
+.fig1{padding:12px 16px 12px 0}
+.fig1 b{display:block;font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig1 span{font-size:15px;opacity:.8}
+.hemi{position:relative;width:100%;aspect-ratio:2.05/1;max-height:480px;margin-top:10px}
+.hemi svg{position:absolute;inset:0;width:100%;height:100%}
+.hemi circle{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.tcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;border-radius:16px;padding:18px;background:var(--tc);color:#fff;min-height:170px}
+.tcard:hover{transform:translateY(-2px)}
+.tcard .n{font-size:15px;font-weight:700;opacity:.9}
+.tcard h3{font-size:22px}
+.tcard .ic{background:#ffffff2e}
+.scard{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg)}
+.scard:hover{border-color:var(--ink)}
+.scard .im{aspect-ratio:4/5;max-height:260px;overflow:hidden;background:var(--panel);position:relative}
+.scard .im img{width:100%;height:100%;object-fit:cover}
+.scard .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.scard .tx b{font-size:18px;line-height:1.3}
+.play{position:absolute;right:10px;top:10px;background:#000a;color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:3px 10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.verd-a{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.verd-m{background:color-mix(in srgb,var(--hl) 60%,transparent);color:var(--ink)}
+.verd-x{background:color-mix(in srgb,var(--R) 16%,transparent);color:var(--R)}
+.verd-u{background:var(--panel);color:var(--mut)}
+.story{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.ig{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg);position:sticky;top:84px}
+.ig .hd{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#f9b233,#e1306c 55%,#833ab4)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.slides img{flex:none;width:100%;scroll-snap-align:center;object-fit:cover}
+.igf{display:block;width:100%;height:560px;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--panel)}
+.ig .ft{padding:10px 12px;font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center;padding:6px}
+.dots button{width:30px;height:30px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
+.dots button i{width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.dots button.on i{background:var(--ink)}
+.cap{max-height:6.4em;overflow:hidden;color:var(--mut)}
+.answer .tldr{font-size:clamp(22px,2.6vw,28px);line-height:1.25;font-weight:800;margin:6px 0 14px;text-wrap:balance}
+.box{border-radius:14px;padding:16px 18px;margin:14px 0}
+.you{background:var(--hl);color:var(--hlink)}
+.lab{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin:0 0 6px}
+.lab svg{width:20px;height:20px;flex:none}
+.plain{background:var(--panel)}
+.media{border:2px solid var(--ink)}
+.level{display:flex;gap:4px;margin:6px 0 4px}
+.level i{flex:1;height:10px;border-radius:5px;background:var(--rule)}
+.level i.on{background:var(--ink)}
+.back svg,.blind svg,.pill svg{width:18px;height:18px;flex:none}
+.specbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:12px 0 4px}
+.specbar i{display:block;height:100%}
+.speclab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:10px}
+.spec{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.spec .col{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:start}
+.spec .hdr{font-size:13px;font-weight:800;padding:5px 8px;border-radius:6px;color:#fff;text-align:center}
+.spec .ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.outlet{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;border:1px solid var(--rule);border-radius:10px;padding:8px;background:var(--bg)}
+.outlet .nm{display:flex;align-items:center;gap:6px;font-weight:800}
+.mono{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:11px;letter-spacing:-.02em}
+.blind{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--C) 14%,transparent);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:8px}
+.split{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--panel);margin:6px 0}
+.split i{display:block;height:100%}
+.rc{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--bg)}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--t)}
+.tl li{position:relative;padding:2px 0 10px}
+.tl li::before{content:"";position:absolute;left:-21px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--t)}
+.tl b{font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:6px}
+details{border-top:1px solid var(--rule);margin-top:14px}
+details summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+.src{font-size:15px;margin:6px 0;padding-left:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+input[type=search],select{min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+input[type=search]{flex:1 1 220px}
+.btn{min-height:44px;border:2px solid var(--ink);border-radius:99px;padding:6px 16px;background:var(--bg);cursor:pointer;font-weight:700}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.back:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.states a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--rule);border-radius:10px;text-decoration:none;font-weight:800}
+.states a:hover{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--rule);padding:7px 8px;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pD{color:var(--D);font-weight:800}.pR{color:var(--R);font-weight:800}.pI{color:var(--mut);font-weight:800}
+.v{display:inline-block;min-width:44px;text-align:center;font-weight:800;border-radius:4px;padding:1px 6px;font-size:13px}
+.vY{background:color-mix(in srgb,var(--ok) 20%,transparent)}.vN{background:color-mix(in srgb,var(--R) 18%,transparent)}.vM{background:var(--panel);color:var(--mut)}
+.x{background:var(--hl);color:var(--hlink);font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.bars .bar{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bars .bar i{display:block;height:100%}
+.meter{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,var(--D),var(--panel) 50%,var(--R));margin:22px 0 6px}
+.meter b{position:absolute;top:-6px;width:4px;height:30px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.card{border:1px solid var(--rule);border-radius:14px;padding:16px}
+.party{display:inline-flex;vertical-align:-3px}.party svg{width:18px;height:18px}
+h1 .party svg{width:40px;height:40px}
+.prim h3{margin-top:18px}.prim ul{padding-left:20px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.vs>div{padding:12px 14px}.vs>div+div{border-left:1px solid var(--rule)}.vs .w{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);background:var(--panel)}
+.load{padding:40px max(5vw,16px);color:var(--mut)}
+footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mut)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Public Sans",sans-serif;fill:var(--mut)}
+@media(max-width:860px){.story{grid-template-columns:minmax(0,1fr)}.ig{position:static;max-width:460px}.spec .col{grid-template-columns:minmax(0,1fr)}.spec .hdr{justify-self:start}}
+@media(max-width:760px){.two,.vs{grid-template-columns:minmax(0,1fr)}.vs>div+div{border-left:0;border-top:1px solid var(--rule)}.bars .row{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em}}
+@media(max-width:600px){header.top{position:static}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.tcard{transition:transform .15s}}
+.rk-list{display:flex;flex-direction:column;gap:2px}
+.rk-row{display:grid;grid-template-columns:1.8em 3em minmax(0,1fr);gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit;border-radius:8px}
+.rk-row:hover,.rk-trow:hover{background:var(--panel)}
+.rk-t{display:flex;flex-direction:column;gap:4px}.rk-t b{font-size:16px;line-height:1.3}
+.rk-n{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.rk-score{display:inline-grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;font-weight:900;font-size:15px;color:#fff;background:color-mix(in srgb,#d93a2b calc(var(--v)*1%),#2f7d5b)}
+.rk-rel{background:color-mix(in srgb,#2f7d5b calc(var(--v)*1%),#d93a2b)}
+.rk-topics{display:flex;flex-direction:column}
+.rk-trow{display:grid;grid-template-columns:1.8em 2em minmax(0,15em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit;border-radius:8px}
+.rk-trow .bar{height:16px;background:var(--panel);border-radius:4px;overflow:hidden}.rk-trow .bar i{display:block;height:100%}
+.rk-ti svg{width:24px;height:24px}.rk-tn{display:flex;flex-direction:column}
+.card h3 svg,.toolbar .btn svg,h2 svg{width:18px;height:18px;vertical-align:-3px}
+.rk-lr{position:relative;display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--D),var(--panel) 50%,var(--R))}.rk-lr i{position:absolute;top:-3px;width:4px;height:16px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+@media(max-width:600px){.rk-hide{display:none}.rk-lb th,.rk-lb td{padding:6px 4px}.rk-trow{grid-template-columns:1.6em 1.8em minmax(0,1fr) 2.6em}.rk-trow .bar{grid-column:3/5;grid-row:2}}
+.sevbox .lab{display:flex;align-items:center;gap:8px}.facs{display:grid;gap:8px;margin-top:6px}
+.fac{display:grid;grid-template-columns:minmax(0,1fr) auto 2.2em;gap:10px;align-items:center}.fac>span:first-child{display:flex;flex-direction:column}
+.fbar{display:block;width:110px;height:10px;border-radius:5px;background:var(--panel);border:1px solid var(--rule);overflow:hidden}.fbar i{display:block;height:100%;background:#d93a2b}.pips{display:flex;gap:4px}.pips i{width:22px;height:10px;border-radius:3px;background:var(--panel);border:1px solid var(--rule)}.pips i.on{background:#d93a2b;border-color:#d93a2b}.pips i.half{background:linear-gradient(90deg,#d93a2b 50%,var(--panel) 50%)}
+.covm{margin:10px 0}.lcr{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:8px 0 4px;font-size:12px;font-weight:700;color:#fff}.lcr span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 24px}.sl{display:grid;grid-template-columns:minmax(0,1fr) 110px 4.5em;gap:10px;align-items:center}.sl>span{display:flex;flex-direction:column}.sl output{font-weight:700;font-size:14px}
+.btn.small{padding:3px 10px;font-size:13px}.chk{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+.tr{font-weight:800;font-size:13px}.tr.up{color:#2f7d5b}.tr.dn{color:#c9433b}
+.kvt th.kvh{font-size:12px;white-space:normal;max-width:6.5em;vertical-align:bottom}.kvt td{white-space:nowrap}
+.sdp{border-top:1px solid var(--rule);padding:8px 0}.sdp q{display:block;font-style:italic;margin:4px 0}
+.nowbox{background:#fff7d6;border:2px solid #e0b100}.more{margin-top:10px}.more summary{cursor:pointer;font-weight:700;display:inline-block;padding:6px 14px;border:2px solid var(--ink);border-radius:999px}.more p{margin:10px 0 0}
+.fcl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.fcl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}.fcv{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}.fc-t{background:#1a7f4b}.fc-p{background:#b7791f}.fc-f{background:#c53030}.fc-u{background:#6b7280}.fc-tt{color:#1a7f4b}.fc-pt{color:#8a5a12}.fc-ft{color:#c53030}.fc-ut{color:#4b5563}.fcbox .lab{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fcbox .left{margin-top:12px;padding:10px 12px;border-left:4px solid #b7791f;background:var(--panel)}
+.vd{text-align:left}.vd b{font-weight:700}
+.pos{color:#1a7f4b}.neg{color:#c53030}.mbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--panel);margin:10px 0}.mbar.sm{height:8px;width:90px;margin:2px 0}.mbar i{display:block;height:100%}
+.mleg{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg,#fff);font:inherit;font-size:14px;cursor:pointer;color:inherit}.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.chip i{width:10px;height:10px;border-radius:50%}
+.pill.dk{color:#fff;font-size:11px;padding:2px 8px}.dtab{width:100%}.dtab td{vertical-align:top}.in{width:100%;max-width:520px;padding:10px 14px;border:1.5px solid var(--rule);border-radius:10px;font:inherit;background:var(--bg,#fff);color:inherit}
+.moneyblk{margin:28px 0 8px;padding:20px;border:2px solid var(--ink);border-radius:16px}.moneyblk h2{margin-top:0}.moneyblk h3{margin-top:20px}
+.face{display:inline-block;vertical-align:middle;border-radius:50%;background-repeat:no-repeat;box-shadow:0 0 0 2px var(--rule);flex:none}.face.fD{box-shadow:0 0 0 2px var(--D)}.face.fR{box-shadow:0 0 0 2px var(--R)}.mh1{display:flex;align-items:center;gap:16px}.mh1 .face{border-radius:14px;box-shadow:0 0 0 3px var(--rule)}.mh1 .face.fD{box-shadow:0 0 0 3px var(--D)}.mh1 .face.fR{box-shadow:0 0 0 3px var(--R)}
+.msum{font-size:1.15em;font-weight:700;margin:8px 0}.flags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.flag{display:inline-flex;align-items:center;gap:6px;background:#fff7d6;border:1.5px solid #e0b100;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;color:#3d3000}.flag svg{width:14px;height:14px}
+.hbs{display:grid;gap:6px;margin-top:8px}.hb{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:2px 10px;align-items:center;text-decoration:none;color:inherit;padding:4px 6px;border-radius:8px}.hb .hbl{grid-column:1}.hb .hbv{grid-column:2;grid-row:1;text-align:right;font-variant-numeric:tabular-nums}.hb .hbt{grid-column:1/-1}.hbt{display:flex;height:10px;border-radius:5px;background:var(--panel);overflow:hidden}.hbt i{display:block;height:100%;border-radius:5px}.hbt.two i{border-radius:0}.hb[data-ik]{cursor:pointer}.hb[data-ik]:hover,a.hb:hover,a.hb2:hover{background:var(--panel)}.hb.on{outline:2px solid var(--ink)}
+.hb2{display:grid;gap:3px;text-decoration:none;color:inherit;padding:6px;border-radius:8px}.hb2v{font-size:14px}.rkn{display:inline-block;min-width:1.6em;font-weight:800;color:var(--mut)}
+.iefig{display:flex;flex-wrap:wrap;gap:8px 28px;margin:10px 0}.iefig b{display:block;font-size:clamp(20px,5vw,30px);font-weight:900;line-height:1.1}.iefig span{font-size:14px;color:var(--mut)}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-right:6px}.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}.pk{position:relative}.pk .in{max-width:none}.pkl{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--bg,#fff);border:2px solid var(--ink);border-radius:12px;margin-top:4px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}.pkl button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid var(--rule);background:none;font:inherit;color:inherit;cursor:pointer}.pkl button:hover,.pkl button:focus{background:var(--panel)}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tab{padding:8px 16px;border:2px solid var(--ink);border-radius:999px;text-decoration:none;font-weight:700;color:inherit}.tab.on{background:var(--ink);color:var(--bg,#fff)}
+#sxs text{font-size:12px;fill:var(--mut)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+<a class="logo" href="#home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd60a"/><circle cx="32" cy="32" r="23" fill="#111418"/><circle cx="32" cy="32" r="17.5" fill="none" stroke="#3a3f46" stroke-width="1.2"/><circle cx="32" cy="32" r="11" fill="#ffd60a"/><path d="M26.5 32.5l4 4 7.5-8.5" fill="none" stroke="#111418" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The Record</span></a>
+<nav class="main" id="nav">
+<a href="#home" data-r="home">Topics</a>
+<a href="#congress" data-r="congress">Your officials</a>
+<a href="#rank" data-r="rank">Rankings</a>
+<a href="#trends" data-r="trends">Who votes how</a>
+<a href="#votes" data-r="votes">Every vote</a>
+<a href="#money" data-r="money">Who funds who</a>
+<a href="#primer" data-r="primer">Politics 101</a>
+</nav>
+</header>
+<main id="app"><div class="load">Loading the record…</div></main>
+<footer class="band"><div class="wrap">
+<p>Donation data: <a href="https://www.fec.gov/data/browse-data/?tab=bulk-data">Federal Election Commission</a> bulk records, 2025–2026 cycle. Voting data: <a href="https://voteview.com/data">Voteview</a>, 119th Congress roll calls through Dec 3, 2026, from official House and Senate records. Each story starts from a real social media post and checks it against public reporting; every claim links its source. Outlet lean labels follow the AllSides style. Independents are grouped with the party they vote with most. "Went against party" counts only votes where most Republicans and most Democrats voted opposite ways.</p>
+<p>Built Dec 2026. Post images belong to their creators and link back to the original posts.</p>
+</div></footer>
+<script>
+{
+const IC={
+ money:'<path d="M9 3h6l-1.5 3h-3zM7 8h10c2 2 4 5 4 8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5c0-3 2-6 4-8zm5 2v1.2c-1.3.2-2.2 1-2.2 2.1 0 2.6 4 1.7 4 3 0 .5-.6.9-1.6.9-.9 0-1.8-.3-2.4-.8l-.6 1.3c.6.5 1.6.8 2.8.9V20h1.2v-1.5c1.4-.2 2.3-1.1 2.3-2.2 0-2.7-4-1.8-4-3 0-.5.5-.8 1.4-.8.7 0 1.4.2 2 .6l.5-1.3c-.6-.4-1.4-.6-2.2-.7V10z"/>',
+ file:'<path d="M3 5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm4 6v2h10v-2zm0 4v2h7v-2z"/>',
+ leaf:'<path d="M20 3c-9 0-15 4-15 11 0 1.7.4 3.2 1 4.4L3.6 21 5 22.4l2.5-2.5c1.2.7 2.6 1.1 4.2 1.1C18 21 21 13 20 3zm-9 13c1-4 4-7 7-9-2 3-4 6-7 9z"/>',
+ donkey:'<path d="M4 7l2-3 1 3h7c3 0 5 2 5 5v1l2 1-1 2-2-1v5h-2.5v-4H9v4H6.5v-5L4 13V9H2.5L2 7z"/><circle cx="6.5" cy="8.5" r=".9" fill="#fff"/>',
+ eye:'<path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
+ mega:'<path d="M3 10v4h3l7 4V6L6 10zm12-3v10c2.5-.8 4-2.8 4-5s-1.5-4.2-4-5zm-9 9l1.5 5h2.5L8.5 15z"/>',
+ heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11zm-1-12v2H9v2h2v2h2v-2h2v-2h-2V9z"/>',
+ ballot:'<path d="M9 2h7l2 2-6 6-5-5zm-6 9h4l3 3 3-3h8v10H3zm6 4v2h6v-2z"/>',
+ gavel:'<path d="M14.5 2l7.5 7.5-2.5 2.5-1.8-1.8-4.4 4.4 1.8 1.8-2.5 2.5L5 11.5l2.5-2.5 1.8 1.8 4.4-4.4L11.9 4.6zM8 18l-6 4 4-6z"/><rect x="11" y="19" width="10" height="3" rx="1"/>',
+ badge:'<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zm0 5l-1.5 3H7l2.8 2-1 3.4L12 13.5l3.2 1.9-1-3.4L17 10h-3.5z"/>',
+ chart:'<path d="M3 3h2v16h16v2H3zm4 12l4-5 3 3 5-7 1.6 1.2-6.4 9-3-3-2.6 3.3z"/>',
+ elephant:'<path d="M3 12c0-4 3-6 7-6h6c3 0 5 2 5 5v2h-2v6h-2.5v-3h-5v3H9v-4c-2 0-3-1-3-2v4H4v-5c-.6 0-1-.4-1-1zm15-2a.9.9 0 1 0 0 .01z"/>',
+ check:'<path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/>',
+ you:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/>',
+ news:'<path d="M3 4h15v15a2 2 0 0 0 2 2H5a2 2 0 0 1-2-2zm16 4h2v11a1 1 0 0 1-2 0zM6 7v4h4V7zm6 0v1.5h4V7zm0 3v1.5h4V10zM6 13v1.5h10V13zm0 3v1.5h10V16z"/>',
+ capitol:'<path d="M11 2h2v2.1A5 5 0 0 1 17 9H7a5 5 0 0 1 4-4.9zM5 10h14v2H5zm1 3h2v6H6zm4 0h4v6h-4zm6 0h2v6h-2zM3 20h18v2H3z"/>',
+ arrow:'<path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/>'
+};
+const ico=(k,cls='')=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${cls}">${IC[k]||''}</svg>`;
+const FOLDERS=[
+ ['corruption-grift','Corruption & Grift','Money, gifts, stock trades and favors around the administration','money','#0f8a5f'],
+ ['immigration-ice','Immigration & ICE','Raids, shootings, detentions and the votes that fund them','badge','#d2302a'],
+ ['elections-voting','Elections & Voting','Voting rules, impeachment fights and the 2026 midterms','ballot','#2459d1'],
+ ['economy-jobs','Economy & Jobs','Prices, wages, housing, tariffs and who benefits','chart','#e0701b'],
+ ['healthcare','Healthcare','Insurance costs, Medicaid, vaccines and public health','heart','#d6336c'],
+ ['courts-law','Courts & Law','The Justice Department, pardons and the Supreme Court','gavel','#5b3fb8'],
+ ['epstein-files','Epstein Files','The fight to release the Epstein records','file','#3d4650'],
+ ['media-free-speech','Media & Free Speech','Who owns the news and how it gets pressured','mega','#c2185b'],
+ ['democrats-progressives','Democrats & Progressives','The opposition: messages, fights and blind spots','donkey','#1d6fb8'],
+ ['climate-environment','Climate & Environment','Heat, clean energy money and public input','leaf','#2e8b3a'],
+ ['surveillance-privacy','Surveillance & Privacy','Cameras, data and AI training on you','eye','#0b7a8a'],
+];
+const FB=n=>FOLDERS.find(f=>f[1]===n)||FOLDERS[0];
+const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',DC:'District of Columbia',PR:'Puerto Rico',GU:'Guam',VI:'Virgin Islands',AS:'American Samoa',MP:'Northern Mariana Islands'};
+const TERR=new Set(['GU','DC','PR','VI','AS','MP']);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+const cache={};
+async function get(name){
+  if(cache[name]) return cache[name];
+  const r=await fetch('data/'+name+'.json',{cache:'no-cache'}); const reader=r.body.getReader(); let got=0; const parts=[];
+  for(;;){const {done,value}=await reader.read(); if(done)break; parts.push(value); got+=value.length; const el=document.getElementById('prog'); if(el) el.textContent=(got/1e6).toFixed(1)+' MB received';}
+  const obj=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  if(obj.sprite){const st=document.createElement('style');st.textContent=`.fc${name}{background-image:url(${obj.sprite.u})}`;document.head.appendChild(st)}
+  return cache[name]=obj;
+}
+function loading(){app.innerHTML='<div class="load">Loading the record… <span id="prog"></span></div>'}
+const nameFmt=n=>{const [l,f]=String(n).split(', ');if(!f)return n;const first=f.replace(/\(.*?\)/g,'').replace(/,? (Jr|Sr|III|II)\.?$/,'').trim();const cap=s=>s.toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/^Mc(\w)/,(m,a)=>'Mc'+a.toUpperCase());return first.split(' ')[0]+' '+cap(l)};
+const pc=m=>m.side==='R'?'R':'D';
+const plab=m=>m.party===100?'D':m.party===200?'R':'I';
+const pico=m=>`<span class="party p${plab(m)}" title="${plab(m)==='D'?'Democrat':plab(m)==='R'?'Republican':'Independent'}">${ico(m.side==='R'?'elephant':'donkey')}</span>`;
+const seat=(m,ch)=>ch==='S'?esc(m.state)+' Senator':(m.district?esc(m.state)+'-'+m.district:esc(m.state)+' at-large');
+const face=(m,ch,w=30)=>m.pi==null?pico(m):`<span class="face fc${ch} f${plab(m)}" style="width:${w}px;height:${Math.round(w*88/72)}px;background-size:${30*w}px auto;background-position:-${(m.pi%30)*w}px -${Math.floor(m.pi/30)*Math.round(w*88/72)}px" role="img" aria-label="${plab(m)==='D'?'Democrat':plab(m)==='R'?'Republican':'Independent'}"></span>`;
+const mlink=(m,ch)=>`${face(m,ch)} <a href="#m-${ch}-${m.id}">${esc(nameFmt(m.name))}</a> <span class="p${plab(m)}">${plab(m)}</span>`;
+function isCurrent(m,C){const v=C.votes[m.id]||'';return /[YN-]/.test(v.slice(-40))}
+const VERD={'accurate':['a','The post checks out'],'mostly accurate':['a','The post mostly checks out'],'missing context':['m','The post leaves out context'],'misleading':['x','The post is misleading'],'unverified':['u','Could not be confirmed']};
+const verd=a=>{const v=VERD[a]||['u',a];return `<span class="pill verd-${v[0]}">${v[0]==='a'?ico('check'):''}${esc(v[1])}</span>`};
+function splitBar(R,Dm){const t=R[0]+R[1]+Dm[0]+Dm[1]||1;return `<div class="split" title="Republicans ${R[0]} yes, ${R[1]} no. Democrats ${Dm[0]} yes, ${Dm[1]} no"><i style="width:${100*R[0]/t}%;background:var(--R)"></i><i style="width:${100*R[1]/t}%;background:color-mix(in srgb,var(--R) 35%,var(--bg))"></i><i style="width:${100*Dm[1]/t}%;background:color-mix(in srgb,var(--D) 35%,var(--bg))"></i><i style="width:${100*Dm[0]/t}%;background:var(--D)"></i></div><div class="small"><span class="pR">Republicans: ${R[0]} yes, ${R[1]} no</span> · <span class="pD">Democrats: ${Dm[0]} yes, ${Dm[1]} no</span></div>`}
+function backBar(crumb){return `<div class="backbar"><button class="back" data-back>${ico('arrow')}Back</button>${crumb?`<span class="crumb">${crumb}</span>`:''}</div>`}
+const img=(p,i)=>`img/${encodeURIComponent(p.code)}_${i}.jpg`;const PUB=true;
+
+/* ---------- HOME ---------- */
+async function home(){
+  loading(); const [S,H]=await Promise.all([get('stories'),get('H')]);
+  const cnt=k=>S.filter(s=>s.folder===k).length;
+  const cur=H.members.filter(m=>isCurrent(m,H)&&!['GU','DC','PR','VI','AS','MP'].includes(m.state));
+  const top=[...S].sort((a,b)=>sevOf(b)-sevOf(a)).slice(0,9);
+  app.innerHTML=`<section class="band hero" style="--t:#111418"><div class="wrap">
+  <h1>What the Trump administration did, explained simply</h1>
+  <p class="lede">Real posts from the feed, checked against the facts. Each one tells you what happened, how the news covered it, and <mark>how it affects you</mark>. Then look up how your own members of Congress voted.</p>
+  <div class="ticons">${FOLDERS.map(([k,n,d,i,c])=>`<a href="#f-${k}"><span class="ic" style="--tc:${c}">${ico(i)}</span>${esc(n)}</a>`).join('')}</div>
+  <div class="figs"><div class="fig1"><b>${S.length}</b><span>stories checked</span></div><div class="fig1"><b>${S.reduce((a,s)=>a+s.postinfo.length,0)}</b><span>posts read</span></div><div class="fig1"><b>${(H.rollcalls.length).toLocaleString()}</b><span>House votes tracked</span></div><div class="fig1"><b>${H.partylineCount}</b><span>of them split by party</span></div></div>
+  </div></section>
+  <section class="band"><div class="wrap"><h2>Start with the biggest stories</h2>
+  <div class="grid">${top.map(storyCard).join('')}</div></div></section>
+  <section class="band" style="background:var(--panel)"><div class="wrap"><h2>Pick a topic</h2>
+  <div class="grid">${FOLDERS.map(([k,n,d,i,c])=>`<a class="tcard" href="#f-${k}" style="--tc:${c}"><span class="ic big">${ico(i)}</span><h3>${esc(n)}</h3><span>${esc(d)}</span><span class="n">${cnt(n)} stories</span></a>`).join('')}</div></div></section>
+  <section class="band"><div class="wrap"><h2>The House, seat by seat</h2><p class="lede">Every dot is a member, arranged from most liberal (left) to most conservative (right). Pale dots are the ones who most often vote against their own party. Tap one to see their record.</p>
+  <div class="hemi"><svg id="hsvg" role="img" aria-label="The House drawn as a half circle of seats"></svg></div>
+  <div class="legend"><span><i class="sw" style="background:var(--D)"></i>Democrat</span><span><i class="sw" style="background:var(--R)"></i>Republican</span><span><i class="sw" style="background:color-mix(in srgb,var(--R) 30%,var(--bg));border:1px solid var(--R)"></i>Votes against party more than 1 in 20 times</span></div>
+  <p style="margin-top:16px"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#congress">Find your officials</a></p></div></section>`;
+  drawHemi(cur);
+}
+function storyCard(s){const f=FB(s.folder);const p=s.postinfo[0];return `<a class="scard" href="#s-${esc(s.id)}"><div class="tx"><span class="pill" style="background:${f[4]};color:#fff;align-self:flex-start">${esc(f[1])}</span><b>${esc(s.tldr||s.title)}</b>${verd(s.accuracy)}</div></a>`}
+function drawHemi(mem){
+  const s=document.getElementById('hsvg'); if(!s) return;
+  const sorted=[...mem].sort((a,b)=>a.dim1-b.dim1);
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight; if(!W)return;
+    const rows=W<520?9:12, cx=W/2, cy=H-6, R1=Math.min(W/2-8,H-12), R0=R1*0.38;
+    const radii=[...Array(rows)].map((_,i)=>R0+(R1-R0)*i/(rows-1)); const tot=radii.reduce((a,b)=>a+b,0);
+    const counts=radii.map(r=>Math.round(sorted.length*r/tot)); counts[rows-1]+=sorted.length-counts.reduce((a,b)=>a+b,0);
+    const pts=[]; radii.forEach((r,i)=>{for(let j=0;j<counts[i];j++)pts.push({t:Math.PI*(1-(j+.5)/counts[i]),r})});
+    pts.sort((a,b)=>b.t-a.t||a.r-b.r);
+    const dot=Math.max(2.2,(R1-R0)/rows*0.42);
+    s.innerHTML=pts.map((p,i)=>{const m=sorted[i]; const c=m.side==='R'?'var(--R)':'var(--D)'; const pale=m.unity!=null&&m.unity<95;
+      return `<circle data-id="${m.id}" cx="${(cx+p.r*Math.cos(p.t)).toFixed(1)}" cy="${(cy-p.r*Math.sin(p.t)).toFixed(1)}" r="${dot.toFixed(1)}" fill="${pale?`color-mix(in srgb, ${c} 30%, var(--bg))`:c}" stroke="${c}" stroke-width="${pale?1.2:0}"><title>${esc(nameFmt(m.name))} (${plab(m)}-${esc(m.state)}), sides with party ${m.unity??'n/a'}% of the time</title></circle>`}).join('')
+      +`<text x="${cx}" y="${cy-R0*0.35}" text-anchor="middle" style="font-size:${W<520?13:16}px;font-weight:800;fill:var(--ink)">${mem.length} House members</text>`;
+  };
+  const ro=new ResizeObserver(draw); ro.observe(s);
+  s.addEventListener('click',e=>{const id=e.target.dataset?.id; if(id) location.hash='m-H-'+id});
+}
+
+/* ---------- FOLDER ---------- */
+async function folder(key){
+  loading(); const S=await get('stories'); const f=FOLDERS.find(x=>x[0]===key); if(!f) return home();
+  const list=S.filter(s=>s.folder===f[1]).sort((a,b)=>(sevOf(b)-sevOf(a))||(b.date>a.date?1:-1));
+  app.innerHTML=`<section class="band hero" style="--t:${f[4]}"><div class="wrap">${backBar('')}
+  <div style="display:flex;gap:16px;align-items:center"><span class="ic big" style="--tc:#ffffff2e">${ico(f[3])}</span><h1 style="margin:0">${esc(f[1])}</h1></div>
+  <p class="lede">${esc(f[2])}. ${list.length} stories, most important first. Tap one to see the post and the facts behind it.</p></div></section>
+  <section class="band"><div class="wrap"><div class="grid">${list.map(storyCard).join('')}</div></div></section>`;
+}
+
+/* ---------- STORY ---------- */
+const LEANS=[['left','Left','#1f4fbf'],['lean left','Leans left','#6f8fe0'],['center','Center','#7a52c7'],['lean right','Leans right','#e5776f'],['right','Right','#c42b24']];
+const LEVELS=['barely covered','some coverage','widely covered','wall-to-wall'];
+const mono=n=>String(n).replace(/^The /,'').split(/[\s\/(]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+async function story(id){
+  loading(); const S=await get('stories'); const s=S.find(x=>x.id===id); if(!s) return home(); const f=FB(s.folder);
+  const md=s.media||{}; const lv=s.cov?covLevel(s.cov.n):Math.max(0,LEVELS.indexOf(md.level));
+  const posts=s.postinfo.map((p,k)=>`<div class="ig" ${k?'style="position:static"':''}>
+    <div class="hd"><span class="av">${esc((p.user||p.acct||'?').replace('@','')[0].toUpperCase())}</span><div><b>${esc(p.acct)}</b><div class="small mut">${esc(p.full||'')} · ${esc(p.date)}</div></div></div>
+    <iframe class="igf" loading="lazy" src="https://www.instagram.com/p/${encodeURIComponent(p.code)}/embed/" title="Instagram post by ${esc(p.acct)}" allowtransparency="true" scrolling="no"></iframe>
+    <div class="ft">${p.type===2?'<b>▶ This post is a video.</b> ':''}<div class="cap">${esc(p.cap||p.gist||'')}</div><p style="margin:8px 0 0"><a href="https://www.instagram.com/p/${esc(p.code)}/" rel="noopener"><b>Open the original post on Instagram</b></a></p></div></div>`);
+  const b=s.bill;
+  const billHTML=b?`<div class="box plain"><div class="lab">${ico('capitol')}Where the bill went</div><p style="margin:0 0 8px"><b>${esc(b.number||'')}</b> ${esc(b.name||'')}${b.sponsor&&!/^not/i.test(b.sponsor)?` · introduced by ${esc(b.sponsor)}`:''}</p><p class="small"><b>Where it stands now:</b> ${esc(b.status||'')}</p>
+    ${b.timeline&&b.timeline.length?`<ul class="tl">${b.timeline.map(t=>`<li><b>${esc(t.date)}</b>${esc(t.step)}</li>`).join('')}</ul>`:''}
+    ${(b.rollcalls||[]).map(r=>`<div class="rc"><b>${r.chamber==='Senate'?'Senate':'House'} vote</b> · ${esc(r.date)} · <b>${esc(r.result||'')}</b>${r.ref?`<div class="needsplit" data-ch="${r.ref.ch}" data-n="${r.ref.n}"></div><a href="#v-${r.ref.ch}-${r.ref.n}"><b>See how every member voted</b></a>`:`<div class="small mut">${esc(r.party_split||'')}</div>`}${r.notable?`<div class="small">${esc(r.notable)}</div>`:''}</div>`).join('')}</div>`:'';
+  const outlets=md.outlets||[];
+  const tot=outlets.length||1;
+  const spec=`<div class="specbar" aria-hidden="true">${LEANS.map(([k,l,c])=>`<i style="width:${100*outlets.filter(o=>o.lean===k).length/tot}%;background:${c}"></i>`).join('')}</div><div class="speclab"><span>More left-leaning outlets</span><span>More right-leaning outlets</span></div><div class="spec">${LEANS.filter(([k])=>outlets.some(o=>o.lean===k)).map(([k,l,c])=>`<div class="col"><div class="hdr" style="background:${c}">${l}</div><div class="ol">${outlets.filter(o=>o.lean===k).map(o=>`<div class="outlet"><span class="nm"><span class="mono" style="background:${c}">${esc(mono(o.name))}</span>${o.url?`<a href="${esc(o.url)}" rel="noopener">${esc(o.name)}</a>`:esc(o.name)}</span><span>${esc(o.angle)}</span></div>`).join('')}</div></div>`).join('')}</div>`;
+  app.innerHTML=`<section class="band" style="border-top:8px solid ${f[4]}"><div class="wrap">
+  ${backBar(`<a href="#f-${f[0]}">${esc(f[1])}</a>`)}
+  <div class="story"><div>${posts[0]||''}</div>
+  <div class="answer">
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill" style="background:${f[4]};color:#fff">${ico(f[3])}${esc(f[1])}</span>${verd(s.accuracy)}<span class="small mut">${esc(s.date)}</span></div>
+   <h1 style="font-size:clamp(28px,3.6vw,40px);margin-top:12px">${esc(s.title)}</h1>
+   <p class="tldr">${esc(s.tldr||'')}</p>
+   ${s.now?`<div class="box nowbox"><div class="lab">${ico('eye')}Where it stands now</div>${esc(s.now)}</div>`:''}
+   <div class="box plain"><div class="lab">${ico('check')}What actually happened</div>${esc(s.simple||s.verified)}${s.full?`<details class="more"><summary>Read the full story</summary>${s.full.split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:''}</div>
+   ${fcBox(s)}
+   <div class="box you"><div class="lab">${ico('you')}How it affects you</div>${esc(s.you||s.affects_you)}</div>
+   ${sevBox(s)}
+   ${billHTML}
+   <div class="box media"><div class="lab">${ico('news')}How the news covered it</div>
+    <div class="level" aria-label="Coverage level: ${esc(md.level||'')}">${LEVELS.map((_,i)=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</div>
+    <div class="small"><b>${s.cov?COVLAB[covLevel(s.cov.n)]:esc(md.level||'')}</b></div>${covBox(s)}
+    <p>${esc(md.summary||'')}</p>${outlets.length?spec:''}
+    ${md.split?`<p><b>Left vs. right:</b> ${esc(md.split)}</p>`:''}
+    ${md.blindspot?`<div class="blind">${ico('eye')}<span><b>Blind spot:</b> ${esc(md.blindspot)}</span></div>`:''}
+    ${md.backlash?`<p style="margin-bottom:0"><b>Public reaction:</b> ${esc(md.backlash)}</p>`:''}
+    ${s.kind==='quiet'&&s.risks?`<p style="margin-bottom:0"><b>Why it matters even without headlines:</b> ${esc(s.risks)}</p>`:''}
+   </div>
+   <details><summary>Dig deeper: sources and the full record</summary>
+    <p><b>What the post says:</b> ${esc(s.post_says)}</p><p><b>The full record:</b> ${esc(s.verified)}</p>${s.kind!=='quiet'&&s.risks?`<p><b>What can go wrong:</b> ${esc(s.risks)}</p>`:''}<p><b>Longer take on how it affects you:</b> ${esc(s.affects_you)}</p>
+    <ul class="src">${(s.sources||[]).map(x=>`<li><a href="${esc(x.url)}" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul></details>
+  </div></div>
+  ${posts.length>1?`<h2 style="margin-top:40px">Other posts about this story</h2><div class="grid" style="align-items:start">${posts.slice(1).join('')}</div>`:''}
+  <h2 style="margin-top:40px">More in ${esc(f[1])}</h2><div class="grid">${S.filter(x=>x.folder===s.folder&&x.id!==s.id).slice(0,4).map(storyCard).join('')}</div>
+  </div></section>`;
+  app.querySelectorAll('.dots').forEach(d=>{const sl=document.getElementById(d.dataset.sl);
+    d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sl.scrollTo({left:sl.clientWidth*+b.dataset.i,behavior:'smooth'})});
+    sl.addEventListener('scroll',()=>{const i=Math.round(sl.scrollLeft/sl.clientWidth);d.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i))},{passive:true})});
+}
+async function fillSplits(){
+  for(const el of document.querySelectorAll('.needsplit')){const C=await get(el.dataset.ch); const r=C.rollcalls.find(x=>x.n==el.dataset.n); if(r) el.innerHTML=splitBar(r.R,r.D);}
+}
+
+/* ---------- CONGRESS ---------- */
+async function congress(){
+  loading(); const [H,S]=await Promise.all([get('H'),get('S')]);
+  const states=Object.keys(ST);
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}<h1>Find your officials</h1>
+  <p class="lede">Pick your state. You'll see your two senators and your House members. Tap a name to see every vote they cast, when they went against their own party, and who they vote like.</p>
+  <div class="toolbar"><input type="search" id="q" placeholder="Search by name, e.g. Ocasio-Cortez or Cruz" aria-label="Search members"></div>
+  <div id="res"></div>
+  <div class="states" style="margin-top:12px">${states.map(s=>`<a href="#st-${s}" title="${esc(ST[s])}">${s}</a>`).join('')}</div></div></section>`;
+  const all=[...S.members.map(m=>[m,'S']),...H.members.map(m=>[m,'H'])];
+  document.getElementById('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase(); const r=document.getElementById('res');
+    if(q.length<2){r.innerHTML='';return}
+    const hits=all.filter(([m])=>m.name.toLowerCase().includes(q)).slice(0,20);
+    r.innerHTML=hits.length?`<div class="scroll"><table><tbody>${hits.map(([m,ch])=>`<tr><td>${mlink(m,ch)}</td><td>${ch==='S'?'Senate':'House'}</td><td>${seat(m,ch)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No member matches that name.</p>'});
+}
+async function stateView(st){
+  loading(); const [H,S]=await Promise.all([get('H'),get('S')]);
+  const row=(m,ch,C)=>`<tr><td>${mlink(m,ch)}${isCurrent(m,C)?'':' <span class="mut small">(left office)</span>'}</td><td>${seat(m,ch)}</td><td class="num">${m.unity??'–'}%</td><td class="num">${m.cross}</td><td class="num">${m.eligible?Math.round(100*m.missed/m.eligible):0}%</td><td class="num">${m.dim1.toFixed(2)}</td></tr>`;
+  const head=`<thead><tr><th>Member</th><th>Seat</th><th class="num">Sides with party</th><th class="num">Went against party</th><th class="num">Votes missed</th><th class="num">Left–right lean</th></tr></thead>`;
+  const sen=S.members.filter(m=>m.state===st), hou=H.members.filter(m=>m.state===st).sort((a,b)=>a.district-b.district);
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#congress">All states</a>')}<h1>${esc(ST[st]||st)}</h1>
+  ${sen.length?`<h2>Senate</h2><div class="scroll"><table class="stack">${head}<tbody>${sen.map(m=>row(m,'S',S)).join('')}</tbody></table></div>`:''}
+  <h2 style="margin-top:28px">House</h2><div class="scroll"><table class="stack">${head}<tbody>${hou.map(m=>row(m,'H',H)).join('')}</tbody></table></div>
+  <p class="small mut"><b>Sides with party:</b> when Republicans and Democrats disagree, how often this person votes with their own side. <b>Left–right lean:</b> from -1 (most liberal) to +1 (most conservative), based on all their votes (Voteview's DW-NOMINATE score).</p></div></section>`;
+}
+
+/* ---------- MEMBER ---------- */
+async function member(ch,id){
+  loading(); const C=await get(ch); const S=await get('stories'); const m=C.members.find(x=>x.id==id); if(!m){app.innerHTML='<div class="load">Member not found.</div>';return}
+  const pm=Object.fromEntries(C.members.map(x=>[x.id,x])); const v=C.votes[m.id]; const rcs=C.rollcalls;
+  const cats=Object.entries(m.bycat).filter(([k,x])=>x[0]>=5&&k!=='Other').map(([k,x])=>[k,x[1]/x[0],x[0],x[1]]).sort((a,b)=>b[1]-a[1]);
+  const key=[]; for(const s of S) for(const r of (s.bill?.rollcalls||[])) if(r.ref&&r.ref.ch===ch){const rc=rcs.find(x=>x.n===r.ref.n); key.push([s,rc])}
+  const vv=c=>c==='Y'?'<span class="v vY">Yes</span>':c==='N'?'<span class="v vN">No</span>':'<span class="v vM">Not voting</span>';
+  const pos=Math.max(0,Math.min(100,(m.dim1+1)*50));
+  const others=C.members.filter(x=>Math.abs(x.dim1)<=1);
+  const rank=1+others.filter(x=>x.dim1<m.dim1).length;
+  app.innerHTML=`<section class="band"><div class="wrap">
+  ${backBar(`<a href="#st-${esc(m.state)}">${esc(ST[m.state]||m.state)}</a>`)}
+  <h1 class="mh1">${face(m,ch,84)} <span>${esc(nameFmt(m.name))}</span></h1>
+  <p class="lede"><span class="p${plab(m)}">${plab(m)==='D'?'Democrat':plab(m)==='R'?'Republican':'Independent'}</span> · ${ch==='S'?'U.S. Senate':'U.S. House'} · ${seat(m,ch)}${isCurrent(m,C)?'':' · no longer in office'}</p>
+  <div class="figs">
+   <div class="fig1"><b>${m.unity??'–'}%</b><span>of the time they side with their party when the parties disagree</span></div>
+   <div class="fig1"><b>${m.cross}</b><span>times they went against their party (out of ${m.partyline})</span></div>
+   <div class="fig1"><b>${m.cast}</b><span>votes cast</span></div>
+   <div class="fig1"><b>${m.eligible?(100*m.missed/m.eligible).toFixed(1):0}%</b><span>votes missed</span></div>
+  </div>
+  <div class="two" style="margin-top:28px"><div>
+   <h3>Where they sit, left to right</h3>
+   <div class="meter"><b style="left:${pos}%"></b></div>
+   <div class="small mut" style="display:flex;justify-content:space-between"><span>Most liberal</span><span>Most conservative</span></div>
+   <p class="small">${rank} of ${others.length} from the left in the ${ch==='S'?'Senate':'House'} (DW-NOMINATE ${m.dim1.toFixed(3)}).</p>
+   <h3 style="margin-top:20px">Issues where they go their own way</h3>
+   ${cats.length?`<div class="bars">${cats.map(([k,r,t,x])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${Math.max(r*100,0.5)}%;background:${pc(m)==='R'?'var(--R)':'var(--D)'}"></i></span><span class="small" style="text-align:right">${x} of ${t}</span></div>`).join('')}</div><p class="small mut">A longer bar means they vote against their party more often on that issue. Short bars mean they stick with the party there.</p>`:'<p class="mut">Not enough party-line votes to break down.</p>'}
+  </div><div>
+   <h3>Votes the most like</h3>
+   <table><tbody>${m.closest.filter(([j])=>!TERR.has(pm[j].state)).map(([j,s])=>`<tr><td>${mlink(pm[j],ch)} <span class="small mut">${esc(pm[j].state)}</span></td><td class="num">${s}% same</td></tr>`).join('')}</tbody></table>
+   <h3 style="margin-top:16px">Closest across the aisle</h3>
+   <table><tbody>${m.closestOpp.filter(([j])=>!TERR.has(pm[j].state)).map(([j,s])=>`<tr><td>${mlink(pm[j],ch)} <span class="small mut">${esc(pm[j].state)}</span></td><td class="num">${s}% same</td></tr>`).join('')}</tbody></table>
+   <h3 style="margin-top:16px">Votes the least like</h3>
+   <table><tbody>${m.farthest.filter(([j])=>!TERR.has(pm[j].state)).map(([j,s])=>`<tr><td>${mlink(pm[j],ch)} <span class="small mut">${esc(pm[j].state)}</span></td><td class="num">${s}% same</td></tr>`).join('')}</tbody></table>
+  </div></div>
+  ${key.length?`<h2 style="margin-top:32px">How they voted on bills in our stories</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Story</th><th>What the vote was</th><th>Their vote</th></tr></thead><tbody>${key.map(([s,rc])=>`<tr><td class="num">${esc(rc.date)}</td><td><a href="#s-${esc(s.id)}">${esc(s.title)}</a></td><td>${voteDesc(rc)}<div class="small">${esc(rc.result)} ${rc.yea}-${rc.nay}</div></td><td>${vv(v[rc.n-1])}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <h2 style="margin-top:32px">Every vote they cast</h2>
+  <div class="toolbar"><input type="search" id="mq" placeholder="Search bills, e.g. SAVE Act or HR1" aria-label="Search votes">
+   <select id="mc" aria-label="Issue"><option value="">All issues</option>${[...new Set(rcs.map(r=>r.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+   <button class="btn" id="mx" aria-pressed="false">Only votes against their party</button></div>
+  <div id="mt"></div><div class="toolbar"><button class="btn" id="more">Show more</button><span class="small mut" id="mcount"></span></div>
+  </div></section>`;
+  const cs=new Set(m.crossList); let lim=60, onlyX=false;
+  const render=()=>{const q=document.getElementById('mq').value.trim().toLowerCase(), c=document.getElementById('mc').value;
+    const rows=[]; for(let i=rcs.length-1;i>=0;i--){const r=rcs[i]; const my=v[r.n-1]; if(my===' '||my===undefined) continue; if(c&&r.cat!==c) continue; if(onlyX&&!cs.has(r.n-1)) continue;
+      if(q&&!(`${r.bill} ${r.desc} ${r.q} ${r.dtl} ${r.p||''}`.toLowerCase().includes(q))) continue; rows.push(r)}
+    document.getElementById('mcount').textContent=`${Math.min(lim,rows.length)} of ${rows.length} votes`;
+    document.getElementById('more').style.display=rows.length>lim?'':'none';
+    document.getElementById('mt').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bill</th><th>What was voted on</th><th>Result</th><th>Their vote</th></tr></thead><tbody>${rows.slice(0,lim).map(r=>`<tr><td class="num">${esc(r.date)}</td><td><a href="#v-${ch}-${r.n}">${esc(r.bill||'—')}</a></td><td>${voteDesc(r)}</td><td class="small">${esc(r.result)} ${r.yea}-${r.nay}</td><td>${vv(v[r.n-1])}${cs.has(r.n-1)?' <span class="x">against their party</span>':''}</td></tr>`).join('')}</tbody></table></div>`};
+  document.getElementById('mq').addEventListener('input',()=>{lim=60;render()}); document.getElementById('mc').addEventListener('change',()=>{lim=60;render()});
+  document.getElementById('mx').addEventListener('click',e=>{onlyX=!onlyX;e.target.classList.toggle('on',onlyX);e.target.setAttribute('aria-pressed',onlyX);lim=60;render()});
+  document.getElementById('more').addEventListener('click',()=>{lim+=100;render()});
+  render();
+}
+
+/* ---------- TRENDS ---------- */
+let trendCh='H';
+async function trends(){
+  loading(); const C=await get(trendCh); const ch=trendCh; const pm=Object.fromEntries(C.members.map(x=>[x.id,x]));
+  const act=C.members.filter(m=>m.partyline>=Math.max(60,C.partylineCount*0.25)&&!['GU','DC','PR','VI','AS','MP'].includes(m.state));
+  const byCross=[...act].sort((a,b)=>a.unity-b.unity);
+  const loyal=[...act].sort((a,b)=>b.unity-a.unity||b.partyline-a.partyline);
+  const missed=[...act].sort((a,b)=>b.missed/b.eligible-a.missed/a.eligible);
+  const catsAll=[...new Set(C.rollcalls.map(r=>r.cat))].filter(c=>!['Other','Procedure'].includes(c));
+  const catLeaders=catsAll.map(c=>{const list=act.filter(m=>m.bycat[c]&&m.bycat[c][0]>=5).map(m=>[m,m.bycat[c][1]/m.bycat[c][0],m.bycat[c][1]]).sort((a,b)=>b[1]-a[1]).slice(0,3);return [c,list,C.rollcalls.filter(r=>r.cat===c&&r.pl).length]}).filter(x=>x[1].length&&x[2]>=5);
+  const unityParty=p=>{const l=act.filter(m=>m.side===p);return (l.reduce((a,m)=>a+m.unity,0)/l.length).toFixed(1)};
+  const tbl=(list,cols)=>`<div class="scroll"><table><thead><tr><th>Member</th>${cols.map(c=>`<th class="num">${c[0]}</th>`).join('')}</tr></thead><tbody>${list.map(m=>`<tr><td>${mlink(m,ch)} <span class="small mut">${esc(m.state)}</span></td>${cols.map(c=>`<td class="num">${c[1](m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}
+  <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-ch="H">House</button><button class="btn ${ch==='S'?'on':''}" data-ch="S">Senate</button></div>
+  <h1>${C.partylineCount} of ${C.rollcalls.length} ${ch==='H'?'House':'Senate'} votes split the parties. Most members never cross.</h1>
+  <div class="figs"><div class="fig1"><b>${unityParty('R')}%</b><span>how often the average Republican sides with their party</span></div><div class="fig1"><b>${unityParty('D')}%</b><span>how often the average Democrat sides with their party</span></div><div class="fig1"><b>${Math.round(100*C.partylineCount/C.rollcalls.length)}%</b><span>of all votes split Republicans against Democrats</span></div><div class="fig1"><b>${act.filter(m=>m.unity<90).length}</b><span>members who vote against their party more than 1 in 10 times</span></div></div>
+  <div class="two" style="margin-top:28px"><div><h2>Everyone on one map</h2><p class="small mut">Left to right: most liberal to most conservative. Up and down: roughly party insiders versus rebels. Bright dots go against their party most. Tap a dot to open that member.</p><div class="fig" id="sc"><svg id="scs"></svg></div></div>
+  <div><h2>Who goes against their party the most</h2>${tbl(byCross.slice(0,15),[['Sides with party',m=>m.unity+'%'],['Times against',m=>m.cross]])}</div></div>
+  <div class="two" style="margin-top:32px"><div><h2>Who votes together across the aisle</h2><div class="scroll"><table><thead><tr><th>Pair</th><th class="num">Agree</th></tr></thead><tbody>${C.topPairs.slice(0,15).map(([a,b,s])=>`<tr><td>${mlink(pm[a],ch)} and ${mlink(pm[b],ch)}</td><td class="num">${s}%</td></tr>`).join('')}</tbody></table></div><p class="small mut">How often a Republican and a Democrat cast the same vote.</p></div>
+  <div><h2>Most loyal to their party</h2>${tbl(loyal.slice(0,15),[['Sides with party',m=>m.unity+'%'],['Party-split votes',m=>m.partyline]])}</div></div>
+  <h2 style="margin-top:32px">Strong-headed by issue: who goes their own way on each topic</h2>
+  <div class="grid">${catLeaders.map(([c,l,n])=>`<div class="card"><h3>${esc(c)}</h3><div class="small mut">${n} votes that split the parties</div><table><tbody>${l.map(([m,r,x])=>`<tr><td>${mlink(m,ch)}</td><td class="num">against party ${x} times</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
+  <h2 style="margin-top:32px">Most votes missed</h2>${tbl(missed.slice(0,10),[['Missed',m=>(100*m.missed/m.eligible).toFixed(1)+'%'],['Votes missed',m=>m.missed]])}
+  </div></section>`;
+  app.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>{trendCh=b.dataset.ch;trends()}));
+  const s=document.getElementById('scs'); const pts=act;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=34,B=28,T=10,R=10;
+    const x=v=>L+(v+1)/2*(W-L-R), y=v=>T+(1-(v+1)/2)*(H-T-B);
+    s.innerHTML=`<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H-B}" stroke="var(--rule)"/><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)"/>
+    <text x="${L}" y="${H-8}">Liberal</text><text x="${W-R}" y="${H-8}" text-anchor="end">Conservative</text>`+
+    pts.map(m=>`<circle data-id="${m.id}" cx="${x(m.dim1).toFixed(1)}" cy="${y(m.dim2).toFixed(1)}" r="${W<520?3.2:4.2}" fill="${m.side==='R'?'var(--R)':'var(--D)'}" fill-opacity="${m.unity<90?1:.45}" style="cursor:pointer"><title>${esc(nameFmt(m.name))} (${plab(m)}-${esc(m.state)})</title></circle>`).join('')};
+  const ro2=new ResizeObserver(draw); ro2.observe(s); s.addEventListener('click',e=>{const id=e.target.dataset?.id;if(id)location.hash=`m-${ch}-${id}`});
+}
+
+/* ---------- VOTES ---------- */
+let voteCh='H';
+async function votes(){
+  loading(); const C=await get(voteCh); const ch=voteCh;
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}<h1>Every vote in Congress since January 2025</h1><p class="lede">Search any bill. Tap one to see how every member voted.</p>
+  <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-ch="H">House</button><button class="btn ${ch==='S'?'on':''}" data-ch="S">Senate</button>
+  <input type="search" id="vq" placeholder="Search bill name or number" aria-label="Search votes"><select id="vc" aria-label="Issue"><option value="">All issues</option>${[...new Set(C.rollcalls.map(r=>r.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+  <button class="btn" id="vb" aria-pressed="false">Only votes where some crossed party lines</button></div><div id="vt"></div><div class="toolbar"><button class="btn" id="vmore">Show more</button><span id="vcount" class="small mut"></span></div></div></section>`;
+  app.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>{voteCh=b.dataset.ch;votes()}));
+  let lim=60, bip=false;
+  const render=()=>{const q=document.getElementById('vq').value.trim().toLowerCase(), c=document.getElementById('vc').value;
+    const rows=C.rollcalls.filter(r=>(!c||r.cat===c)&&(!q||`${r.bill} ${r.desc} ${r.dtl}`.toLowerCase().includes(q))&&(!bip||(r.pl&&(Math.min(...r.R)>=10||Math.min(...r.D)>=10)))).reverse();
+    document.getElementById('vcount').textContent=`${Math.min(lim,rows.length)} of ${rows.length} votes`; document.getElementById('vmore').style.display=rows.length>lim?'':'none';
+    document.getElementById('vt').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bill</th><th>What was voted on</th><th>Result</th><th>Party split</th></tr></thead><tbody>${rows.slice(0,lim).map(r=>`<tr><td class="num">${esc(r.date)}</td><td><a href="#v-${ch}-${r.n}">${esc(r.bill||'—')}</a></td><td>${voteDesc(r)}</td><td class="small">${esc(r.result)}</td><td class="small" style="white-space:nowrap"><span class="pR">R ${r.R[0]}-${r.R[1]}</span> · <span class="pD">D ${r.D[0]}-${r.D[1]}</span></td></tr>`).join('')}</tbody></table></div>`};
+  document.getElementById('vq').addEventListener('input',()=>{lim=60;render()}); document.getElementById('vc').addEventListener('change',()=>{lim=60;render()});
+  document.getElementById('vb').addEventListener('click',e=>{bip=!bip;e.target.classList.toggle('on',bip);e.target.setAttribute('aria-pressed',bip);lim=60;render()});
+  document.getElementById('vmore').addEventListener('click',()=>{lim+=100;render()}); render();
+}
+const QP=q=>{q=(q||'').toLowerCase();
+  if(q.includes('objections of the president'))return "Vote to override the president's veto";
+  if(q.includes('cloture'))return 'Vote to end debate and move ahead (needs 60 senators)';
+  if(q.includes('nomination'))return 'Vote to confirm this person';
+  if(q.includes('previous question'))return 'Step vote: end debate and move to a vote';
+  if(q.includes('recommit')||q.includes('motion to commit'))return 'Try to send it back to committee (usually the minority party)';
+  if(q.includes('to table'))return 'Vote to set it aside, which kills it';
+  if(q.includes('discharge'))return 'Vote to pull it out of committee for a vote';
+  if(q.includes('to refer'))return 'Vote to send it to a committee instead of voting on it';
+  if(q.includes('motion to proceed'))return 'Vote to start debate on it';
+  if(q.includes('amendment')&&!q.includes('concur'))return 'Vote on a change to a bill';
+  if(q.includes('concur'))return "Final vote to accept the other chamber's version";
+  if(q.includes('suspend the rules'))return 'Final vote to pass it (fast track, needs two-thirds)';
+  if(q.includes('passage')||q.includes('agreeing to the resolution')||q.includes('joint resolution')||q.includes('concurrent resolution')||q==='on the resolution')return 'Final vote to pass it';
+  if(q.includes('adjourn'))return 'Vote to end the session for the day';
+  if(q.includes('consideration'))return 'Step vote: whether to take it up';
+  if(q.includes('point of order')||q.includes('decision of the chair'))return 'Vote on a rules dispute';
+  if(q==='on the motion')return 'Vote on a motion about it';
+  return q?q[0].toUpperCase()+q.slice(1):''};
+const voteDesc=(r,n=140)=>`<div class="vd"><b>${esc(r.p||(r.desc||r.dtl||'').slice(0,n))}</b><div class="small mut">${esc(QP(r.q))}${r.p&&r.desc?` · Official title: ${esc(r.desc.slice(0,90))}${r.desc.length>90?'…':''}`:''}</div></div>`;
+async function voteDetail(ch,n){
+  loading(); const C=await get(ch); const r=C.rollcalls.find(x=>x.n==n); if(!r){app.innerHTML='<div class="load">Vote not found.</div>';return}
+  const S=await get('stories'); const st=S.filter(s=>(s.bill?.rollcalls||[]).some(x=>x.ref&&x.ref.ch===ch&&x.ref.n==n));
+  const g={Y:[],N:[],M:[]}; for(const m of C.members){const c=C.votes[m.id][r.n-1]; if(c==='Y')g.Y.push(m); else if(c==='N')g.N.push(m); else if(c==='-')g.M.push(m)}
+  const maj={R:r.R[0]>r.R[1]?'Y':'N',D:r.D[0]>r.D[1]?'Y':'N'};
+  const col=(t,l,k)=>`<div><h3>${t} (${l.length})</h3><table><tbody>${l.sort((a,b)=>a.state.localeCompare(b.state)||a.name.localeCompare(b.name)).map(m=>`<tr><td>${mlink(m,ch)}</td><td>${esc(m.state)}</td><td>${k!=='M'&&r.pl&&maj[m.side]!==k?'<span class="x">against their party</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#votes">All votes</a>')}
+  <h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(r.p||((r.bill||'Vote')+' '+(r.desc||'').slice(0,140)))}</h1>
+  <p class="lede"><b>${esc(QP(r.q))}.</b> ${esc(r.result)} ${r.yea}-${r.nay} on ${esc(r.date)}.</p>
+  <p class="small mut">${ch==='H'?'House':'Senate'} roll call ${r.n} · ${esc(r.bill||'')} · Official title: ${esc(r.desc||'')} · Official vote type: ${esc(r.q)}</p>
+  ${r.dtl?`<p>${esc(r.dtl)}</p>`:''}${splitBar(r.R,r.D)}
+  ${st.map(s=>`<p><b>In our stories:</b> <a href="#s-${esc(s.id)}">${esc(s.title)}</a></p>`).join('')}
+  <div class="two" style="margin-top:20px">${col('Yes',g.Y,'Y')}${col('No',g.N,'N')}</div>${g.M.length?`<details><summary>Did not vote (${g.M.length})</summary>${col('Not voting',g.M,'M')}</details>`:''}
+  </div></section>`;
+}
+
+/* ---------- PRIMER ---------- */
+async function primer(){
+  loading(); const P=await get('primer'); const c=P.congress_now||{};
+  app.innerHTML=`<section class="band"><div class="wrap prim">${backBar('')}<h1>Politics 101: how this all works</h1>
+  <p class="lede">A plain guide to the parties, how Congress votes, and how we got here.</p>
+  <div class="vs" style="margin:18px 0"><div><b>House</b><p class="small">${esc(c.house)}</p></div><div><b>Senate</b><p class="small">${esc(c.senate)}</p></div><div class="w small">${esc(c.notes)}</div></div>
+  <h2>Where the parties stand</h2><div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Democrats</th><th>Republicans</th></tr></thead><tbody>${(P.party_positions||[]).map(x=>`<tr><td><b>${esc(x.issue)}</b></td><td>${esc(x.democrats)}</td><td>${esc(x.republicans)}</td></tr>`).join('')}</tbody></table></div>
+  ${(P.sections||[]).map(s=>`<h2 style="margin-top:32px">${esc(s.heading)}</h2><div class="sec">${sanitize(s.body_html)}</div>`).join('')}
+  <h2 style="margin-top:32px">Timeline</h2><ul class="tl">${(P.timeline||[]).map(t=>`<li><b>${esc(t.year)}</b>${esc(t.event)}</li>`).join('')}</ul>
+  <details style="margin-top:20px"><summary>Sources</summary><ul class="src">${(P.sources||[]).map(x=>`<li><a href="${esc(x.url)}">${esc(x.title)}</a></li>`).join('')}</ul></details></div></section>`;
+}
+function sanitize(h){const t=document.createElement('template');t.innerHTML=String(h||'');const ok=new Set(['P','UL','OL','LI','B','STRONG','EM','I','A','BR']);
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return}[...c.attributes].forEach(a=>{if(!(c.tagName==='A'&&a.name==='href'&&/^https?:/.test(a.value)))c.removeAttribute(a.name)});walk(c)}})};walk(t.content);const d=document.createElement('div');d.appendChild(t.content);return d.innerHTML}
+
+
+/* ---------- ROUTER ---------- */
+/* ---------- SCORING (v3) ---------- */
+const FAC=[['reach','People affected','0 = one person · 100 = nearly all Americans'],['money','Money at stake','0 = none · 100 = $1 trillion or more'],['status','How real it is','0 = a rumor · 100 = final and carried out'],['rights_safety','Rights and safety','0 = none · 100 = war or mass deaths'],['undo','Hard to undo','0 = already reversed · 100 = permanent']];
+const WDEF={reach:50,money:50,status:50,rights_safety:100,undo:50};
+let W=(()=>{try{return Object.assign({},WDEF,JSON.parse(localStorage.getItem('rec_w2')||'{}'))}catch(e){return {...WDEF}}})();
+const sevOf=(s,w=W)=>{const f=s.sv?.f;if(!f)return 0;let a=0,t=0;FAC.forEach(([k],i)=>{a+=w[k]*f[i];t+=w[k]});return t?Math.round(a/t):0};
+const COVLAB=['Barely covered','Some coverage','Widely covered','Wall-to-wall'];
+const covLevel=n=>n<=5?0:n<=20?1:n<=60?2:3;
+const scoreDot=(v,cls='')=>`<b class="rk-score ${cls}" style="--v:${v}">${v}</b>`;
+const FCV={true:['✓','True','fc-t'],partly:['◐','Partly true','fc-p'],false:['✗','False','fc-f'],unproven:['?','Not proven','fc-u']};
+function fcBox(s){const fc=s.fc;if(!fc)return '';
+  return `<div class="box fcbox"><div class="lab">${ico('check')}Fact check ${verd(s.accuracy)}</div>
+  <p class="small mut" style="margin:0 0 8px">What the post claims, checked one claim at a time.</p>
+  <ul class="fcl">${fc.c.map(c=>{const v=FCV[c.v]||FCV.unproven;return `<li><span class="fcv ${v[2]}" aria-hidden="true">${v[0]}</span><div><b>${esc(c.t)}</b><div class="small"><b class="${v[2]}t">${v[1]}.</b> ${esc(c.n)} ${c.u?`<a href="${esc(c.u)}" rel="noopener">Source</a>`:''}</div></div></li>`}).join('')}</ul>
+  ${fc.left?`<div class="left"><b>What the post left out:</b> ${esc(fc.left)}</div>`:''}
+  <p class="small mut" style="margin:8px 0 0">Two fact-checkers rated each claim separately${fc.split?`; they disagreed on ${fc.split} here, and a third look settled it`:' and agreed on every one here'}.</p></div>`}
+function sevBox(s){
+  const sv=s.sv; if(!sv) return '';
+  const v=sevOf(s);
+  return `<div class="box plain sevbox"><div class="lab">${ico('chart')}How serious is it? ${scoreDot(v)}<span class="small mut">out of 100</span></div>
+  <div class="facs">${FAC.map(([k,l,h],i)=>`<div class="fac"><span><b>${l}</b><span class="small mut">${h}</span></span><span class="fbar" aria-label="${sv.f[i]} out of 100"><i style="width:${sv.f[i]}%"></i></span><span class="num"><b>${sv.f[i]}</b></span></div>`).join('')}</div>
+  <p class="small" style="margin:10px 0 0">${esc(sv.why||'')}</p>
+  <p class="small mut" style="margin:6px 0 0">Each part is scored 0 to 100 for the whole event as it stands today, not just the post. Two scorers rated it separately. ${sv.third?'They were 30 or more points apart on one part, so it got a third look.':'Their scores were averaged.'} You can change how much each part counts on the <a href="#rank">Rankings</a> page.</p></div>`;
+}
+function covBox(s){
+  const c=s.cov; if(!c) return s.covna?'<div class="covm small mut">This post is commentary or a long-running trend rather than one news event, so its coverage was not measured.</div>':'';
+  const lv=covLevel(c.n); const tot=Math.max(1,c.left+c.center+c.right);
+  return `<div class="covm"><div class="small"><b>Measured: ${c.n>=100?'100+':c.n} news articles</b> in the first week and a half, from ${c.outlets} outlets (Google News search). That's <b>${COVLAB[lv].toLowerCase()}</b>.</div>
+  ${c.left+c.center+c.right?`<div class="lcr"><span style="flex:${c.left};background:#3d63c9">${c.left?`Left ${c.left}`:''}</span><span style="flex:${c.center};background:#7a52c7">${c.center?`Center ${c.center}`:''}</span><span style="flex:${c.right};background:#c9433b">${c.right?`Right ${c.right}`:''}</span></div><div class="small mut">${c.other} more from local, international or unrated outlets.${c.left+c.right>=4&&(c.left===0||c.right===0)?` <b>Only ${c.left?'left':'right'}-leaning national outlets covered it.</b>`:''}</div>`:`<div class="small mut">No major national outlets in the results; ${c.other} local, international or unrated.</div>`}</div>`;
+}
+
+/* ---------- RANKINGS ---------- */
+let rankTab='stories', rankCh='H', rankSort='ind', rankParty='', rankQ='', rankVT='pol', rankWt=true, rankCur=true, rankState='';
+async function rankings(){
+  loading();
+  const tabs=`<div class="toolbar"><button class="btn ${rankTab==='stories'?'on':''}" data-rt="stories">${ico('news')} Stories and topics</button><button class="btn ${rankTab==='congress'?'on':''}" data-rt="congress">${ico('capitol')} Congress</button></div>`;
+  if(rankTab==='stories') await rankStories(tabs); else await rankCongress(tabs);
+  app.querySelectorAll('[data-rt]').forEach(b=>b.addEventListener('click',()=>{rankTab=b.dataset.rt;rankings()}));
+}
+async function rankStories(tabs){
+  const [S,P]=await Promise.all([get('stories'),get('primer')]); const M=P.method||{};
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}
+  <h1>Which stories matter most?</h1>
+  <p class="lede">Every story is scored on a <b>five-part checklist</b>. Two scorers rated all ${S.length} stories separately, and stories where they disagreed got a third look. You decide how much each part counts.</p>
+  <div class="card" style="margin-top:16px"><h3>${ico('chart')} How much should each part count? (0 to 100)</h3><div class="sliders">${FAC.map(([k,l,h])=>`<label class="sl"><span><b>${l}</b><span class="small mut">${h}</span></span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${k}" aria-label="Importance of ${l}, 0 to 100"><output id="wo-${k}">${W[k]}</output></label>`).join('')}</div>
+  <p class="small mut" style="margin:8px 0 0">Default: rights and safety at 100, everything else at 50. <button class="btn small" id="wreset">Reset</button></p></div>
+  <div id="rs-body"></div>
+  <p class="small mut" style="margin-top:24px">How the scores were made: two scorers separately rated every story 0 to 100 on each part, using written rules and judging the whole event as it stands on Dec. 7, 2026. On average they were ${M.diff||4} points apart; ${M.third||0} stories were 30 or more points apart on some part and got a third look. Coverage counts come from two Google News searches per story (a narrow one, and a broader one filtered to headlines that match the story) over its first week and a half; we use whichever finds more matching articles, capped at 100. Outlet lean labels follow AllSides-style ratings.</p>
+  </div></section>`;
+  const draw=()=>{
+    const sc=S.map(s=>({s,v:sevOf(s),n:s.cov?.n??null})).sort((a,b)=>b.v-a.v);
+    const medN=[...sc].map(x=>x.n??0).sort((a,b)=>a-b)[Math.floor(sc.length/2)];
+    const radar=sc.filter(x=>x.v>=45&&x.n!=null&&x.n<=12).sort((a,b)=>(b.v-a.v)||(a.n-b.n)).slice(0,10);
+    const topics=FOLDERS.map(f=>{const l=sc.filter(x=>FB(x.s.folder)[0]===f[0]);return {f,n:l.length,tot:l.reduce((a,x)=>a+x.v,0),avg:l.length?l.reduce((a,x)=>a+x.v,0)/l.length:0,big:l.filter(x=>x.v>=60).length}}).filter(t=>t.n).sort((a,b)=>b.tot-a.tot);
+    const tmax=topics[0].tot;
+    const row=(x,i)=>{const f=FB(x.s.folder);return `<a class="rk-row" href="#s-${esc(x.s.id)}"><span class="rk-n">${i+1}</span>${scoreDot(x.v)}<span class="rk-t"><b>${esc(x.s.tldr||x.s.title)}</b><span class="small"><span class="pill" style="background:${f[4]};color:#fff">${esc(f[1])}</span> <span class="mut">${x.n==null?'':`${x.n>=100?'100+':x.n} articles`}</span></span></span></a>`};
+    document.getElementById('rs-body').innerHTML=`
+    <div class="two" style="margin-top:28px"><div><h2>Most serious</h2><div class="rk-list">${sc.slice(0,15).map(row).join('')}</div></div>
+    <div><h2>${ico('eye')} Serious but under the radar</h2><p class="small mut">Scored 45 or higher, but 12 or fewer news articles in its first week and a half.</p><div class="rk-list">${radar.map(row).join('')||'<p class="mut">None with these weights.</p>'}</div></div></div>
+    <h2 style="margin-top:36px">Seriousness vs. news coverage</h2><p class="small mut">Each dot is a story. Further right = more serious. Higher = more news articles. The shaded corner holds serious stories that got little attention. Tap a dot to open it.</p>
+    <div class="fig" id="sx" style="height:420px"><svg id="sxs"></svg></div>
+    <h2 style="margin-top:36px">Which topics carry the most weight</h2><p class="small mut">Bar length is the total score of every story in that topic, so topics with more saved posts score higher. Tap a topic to open it.</p>
+    <div class="rk-topics">${topics.map((t,i)=>`<a href="#f-${t.f[0]}" class="rk-trow"><span class="rk-n">${i+1}</span><span class="rk-ti" style="color:${t.f[4]}">${ico(t.f[3])}</span><span class="rk-tn"><b>${esc(t.f[1])}</b><span class="small mut">${t.n} stories · ${t.big} scored 60+ · average ${Math.round(t.avg)}</span></span><span class="bar"><i style="width:${(100*t.tot/tmax).toFixed(1)}%;background:${t.f[4]}"></i></span><span class="num"><b>${t.tot}</b></span></a>`).join('')}</div>
+    ${acctTable(S)}`;
+    const sv=document.getElementById('sxs');
+    const plot=()=>{const Wd=sv.clientWidth,Ht=sv.clientHeight;if(!Wd)return;const L=46,B=34,T=26,R=12;
+      const x=v=>L+v/100*(Wd-L-R), y=n=>T+(1-Math.log10(1+Math.min(n,100))/Math.log10(101))*(Ht-T-B);
+      sv.innerHTML=`<rect x="${x(45)}" y="${y(12)}" width="${x(100)-x(45)}" height="${y(0)-y(12)}" fill="var(--hl)" opacity=".55"/>`+
+      [0,5,20,60,100].map(n=>`<line x1="${L}" x2="${Wd-R}" y1="${y(n)}" y2="${y(n)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(n)+4}" text-anchor="end">${n===100?'100+':n}</text>`).join('')+
+      [0,25,50,75,100].map(v=>`<text x="${x(v)}" y="${Ht-12}" text-anchor="middle">${v}</text>`).join('')+
+      `<text x="${Wd-R}" y="${Ht-1}" text-anchor="end" style="font-weight:700">More serious →</text><text x="${L-6}" y="12" text-anchor="start" style="font-weight:700">News articles (first 10 days)</text>`+
+      sc.filter(o=>o.n!=null).map(o=>{const f=FB(o.s.folder);return `<circle data-id="${esc(o.s.id)}" cx="${x(o.v).toFixed(1)}" cy="${y(o.n).toFixed(1)}" r="${Wd<520?5:7}" fill="${f[4]}" fill-opacity=".85" stroke="#fff" style="cursor:pointer"><title>${esc(o.s.tldr||o.s.title)} (score ${o.v}, ${o.n} articles)</title></circle>`}).join('')};
+    new ResizeObserver(plot).observe(sv); sv.addEventListener('click',e=>{const id=e.target.dataset?.id;if(id)location.hash='s-'+id});
+  };
+  draw();
+  app.querySelectorAll('[data-w]').forEach(r=>r.addEventListener('input',()=>{W[r.dataset.w]=+r.value;document.getElementById('wo-'+r.dataset.w).textContent=r.value;if(!Object.values(W).some(v=>v>0)){W.rights_safety=5;}try{localStorage.setItem('rec_w2',JSON.stringify(W))}catch(e){}draw()}));
+  document.getElementById('wreset').addEventListener('click',()=>{W={...WDEF};try{localStorage.removeItem('rec_w2')}catch(e){}rankStories(tabs)});
+}
+const ACC={'accurate':100,'mostly accurate':75,'missing context':50,'unverified':40,'misleading':0};
+function acctTable(S){
+  const acct={};S.forEach(s=>{const seen=new Set();(s.postinfo||[]).forEach(p=>{const a=p.full||p.acct;if(!a||seen.has(a))return;seen.add(a);(acct[a]=acct[a]||{n:0,t:0,bad:0,h:p.acct});acct[a].n++;acct[a].t+=ACC[s.accuracy]??50;if(['missing context','misleading'].includes(s.accuracy))acct[a].bad++})});
+  const accts=Object.entries(acct).filter(([,v])=>v.n>=2).map(([k,v])=>({k,...v,avg:Math.round(v.t/v.n)})).sort((a,b)=>b.avg-a.avg||b.n-a.n);
+  return `<h2 style="margin-top:36px">How reliable are the accounts you follow?</h2><p class="small mut">Accounts with 2 or more saved posts. We fact-checked each post: checks out = 100, mostly = 75, leaves out context = 50, couldn't confirm = 40, misleading = 0.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Account</th><th class="num">Reliability</th><th class="num">Posts</th><th class="num">Left out context or misleading</th></tr></thead><tbody>${accts.map((a,i)=>`<tr><td>${i+1}</td><td><b>${esc(a.k)}</b> <span class="small mut">${esc(a.h||'')}</span></td><td class="num">${scoreDot(a.avg,'rk-rel')}</td><td class="num">${a.n}</td><td class="num">${a.bad}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* member metrics under a vote filter */
+const TREND_DATE='2026-09-03';
+function memStats(C,m,vt,wt,until){
+  const v=C.votes[m.id]; const rc=C.rollcalls; let pw=0,cw=0,el=0,cast=0;
+  const side=m.side;
+  for(let i=0;i<rc.length;i++){const r=rc[i]; if(until&&r.date>until)break; if(vt!=='all'&&r.vt!==vt)continue; const c=v[i]; if(c===' ')continue; el++; if(c!=='Y'&&c!=='N')continue; cast++;
+    if(!r.pl)continue; const pos=r[side][0]>r[side][1]?'Y':'N'; const w=wt?r.w:1; pw+=w; if(c!==pos)cw+=w}
+  return {ind:pw?+(100*cw/pw).toFixed(1):null,att:el?+(100*cast/el).toFixed(1):null,pw,el};
+}
+async function rankCongress(tabs){
+  const [C,P]=await Promise.all([get(rankCh),get('primer')]); const ch=rankCh;
+  const T=['GU','DC','PR','VI','AS','MP'];
+  if(ch==='H'&&rankVT==='nom') rankVT='pol';
+  const VTL={pol:'Policy votes only',all:'All votes',nom:'Nominations only',proc:'Procedural votes only'};
+  const nVT=k=>k==='all'?C.rollcalls.length:C.rollcalls.filter(r=>r.vt===k).length;
+  let all=C.members.filter(m=>!T.includes(m.state));
+  all.forEach(m=>{const a=memStats(C,m,rankVT,rankWt),b=memStats(C,m,rankVT,rankWt,TREND_DATE);m._ind=a.ind;m._att=a.att;m._pw=a.pw;m._indOld=b.ind;m._pwOld=b.pw});
+  const minPW=rankWt?60:30;
+  all=all.filter(m=>m._pw>=minPW&&(!rankCur||!m.left));
+  const ord=[...all].sort((a,b)=>a.dim1-b.dim1); ord.forEach((m,i)=>m._lib=i+1);
+  const byInd=[...all].sort((a,b)=>b._ind-a._ind); byInd.forEach((m,i)=>m._rk=i+1);
+  all.forEach(m=>{m._d=(m._pwOld>=minPW/2&&m._indOld!=null&&m._pw-m._pwOld>=10)?+(m._ind-m._indOld).toFixed(1):null});
+  const arrow=m=>{const d=m._d;if(d==null)return '<span class="small mut">new</span>';return Math.abs(d)<0.5?'<span class="small mut">–</span>':`<span class="tr ${d>0?'up':'dn'}" title="${m._indOld}% before ${TREND_DATE}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`};
+  const top=(lab,desc,list,val)=>`<div class="card"><h3>${lab}</h3><p class="small mut">${desc}</p><table><tbody>${list.slice(0,5).map((m,i)=>`<tr><td class="rk-n">${i+1}</td><td>${mlink(m,ch)} <span class="small mut">${esc(m.state)}</span></td><td class="num">${val(m)}</td></tr>`).join('')}</tbody></table></div>`;
+  const R=all.filter(m=>m.side==='R'),D=all.filter(m=>m.side==='D');
+  const st={};all.forEach(m=>{(st[m.state]=st[m.state]||[]).push(m)});
+  const states=Object.entries(st).map(([k,l])=>({k,n:l.length,ind:l.reduce((a,m)=>a+m._ind,0)/l.length,att:l.reduce((a,m)=>a+m._att,0)/l.length})).sort((a,b)=>b.ind-a.ind);
+  const movers=all.filter(m=>m._d!=null).map(m=>[m,m._d]).sort((a,b)=>b[1]-a[1]);
+  const COLS={ind:['Breaks from party',(a,b)=>b._ind-a._ind],loyal:['Sides with party',(a,b)=>a._ind-b._ind],att:['Shows up to vote',(a,b)=>b._att-a._att],lib:['Most liberal',(a,b)=>a._lib-b._lib],con:['Most conservative',(a,b)=>b._lib-a._lib]};
+  const keys=C.rollcalls.filter(r=>r.key);
+  const SD=(P.saysDoes?.members||[]).filter(x=>x.ch===ch);
+  const stOpts=[...new Set(C.members.map(m=>m.state))].filter(s=>!T.includes(s)).sort();
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}
+  <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-rc="H">House</button><button class="btn ${ch==='S'?'on':''}" data-rc="S">Senate</button>
+  <select id="rvt" aria-label="Which votes">${Object.entries(VTL).filter(([k])=>ch==='S'||k!=='nom').map(([k,l])=>`<option value="${k}" ${rankVT===k?'selected':''}>${l} (${nVT(k)})</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="rwt" ${rankWt?'checked':''}> Big and close votes count more</label>
+  <label class="chk"><input type="checkbox" id="rcur" ${rankCur?'checked':''}> Current members only</label></div>
+  <h1>Rank every ${ch==='H'?'representative':'senator'} by how they actually vote</h1>
+  <p class="lede">Straight from the ${C.rollcalls.length} recorded ${ch==='H'?'House':'Senate'} votes since January 2025. Showing <b>${VTL[rankVT].toLowerCase()}</b>${rankWt?', with final passage of a bill counting 3 times as much as an amendment and votes decided by 10 or fewer counting double':''}.</p>
+  ${rankVT==='pol'?`<p class="small mut">Policy votes leave out ${ch==='S'?'nominations and ':''}procedural votes such as rules, motions to table and motions to proceed, where almost nobody crosses party lines.</p>`:''}
+  <div class="grid" style="margin-top:20px">
+  ${top(ico('arrow')+' Most independent','Share of party-split votes where they sided with the other party.',byInd,m=>m._ind.toFixed(1)+'%')}
+  ${top(ico('check')+' Most loyal to party','Never or almost never break from their party.',[...all].sort((a,b)=>a._ind-b._ind||b._pw-a._pw),m=>(100-m._ind).toFixed(1)+'%')}
+  ${top(ico('you')+' Misses the most votes','Share of votes they could have cast but didn\'t, counting only time in office.',[...all].sort((a,b)=>a._att-b._att),m=>(100-m._att).toFixed(1)+'% missed')}
+  ${top(ico('donkey')+' Most independent Democrat','Democrats who break from their party most.',byInd.filter(m=>m.side==='D'),m=>m._ind.toFixed(1)+'%')}
+  ${top(ico('elephant')+' Most independent Republican','Republicans who break from their party most.',byInd.filter(m=>m.side==='R'),m=>m._ind.toFixed(1)+'%')}
+  ${top('▲ Moving toward independence','Biggest rise in how often they break from their party, now vs. before Sept. 3, 2026 (percentage points).',movers.filter(x=>x[1]>0).map(x=>Object.assign(x[0],{_mv:x[1]})),m=>`▲${m._mv} pts`)}
+  </div>
+  <h2 style="margin-top:36px">Full leaderboard</h2><p class="small mut">${all.length} members. Trend = change in how often they break from their party, compared with their record before Sept. 3, 2026, in percentage points.</p>
+  <div class="toolbar"><input type="search" id="rq" placeholder="Search a name or state (MI)" aria-label="Search" value="${esc(rankQ)}">
+  <select id="rp" aria-label="Party"><option value="">Both parties</option><option value="D" ${rankParty==='D'?'selected':''}>Democrats</option><option value="R" ${rankParty==='R'?'selected':''}>Republicans</option></select>
+  <select id="rs" aria-label="Rank by">${Object.entries(COLS).map(([k,c])=>`<option value="${k}" ${rankSort===k?'selected':''}>Rank by: ${c[0]}</option>`).join('')}</select></div>
+  <div id="rt"></div>
+  <h2 style="margin-top:36px">${ico('ballot')} Key votes from your posts</h2><p class="small mut">The ${keys.length} ${ch==='H'?'House':'Senate'} votes behind the bills in your saved posts. Pick a state to see how each member voted.</p>
+  <div class="toolbar"><select id="kst" aria-label="State"><option value="">Pick a state</option>${stOpts.map(s=>`<option ${rankState===s?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div id="kv"></div>
+  <h2 style="margin-top:36px">${ico('mega')} Says vs. does</h2><p class="small mut">Members named in your posts: what they said publicly about a key bill, next to how they voted. Every quote links to its source. <b>Match</b> = their vote lined up with what they said. <b>Explained</b> = they voted differently than their words suggested but gave a reason.</p>
+  ${sdBlock(SD,C,ch)}
+  <h2 style="margin-top:36px">Which states send the most independent delegations</h2><p class="small mut">Average share of party-split votes where that state's members broke from their party.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>State</th><th class="num">Members</th><th class="num">Breaks from party</th><th class="num">Shows up</th></tr></thead><tbody>${states.map((s,i)=>`<tr><td>${i+1}</td><td><a href="#st-${s.k}">${esc(s.k)}</a></td><td class="num">${s.n}</td><td class="num">${s.ind.toFixed(1)}%</td><td class="num">${s.att.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>
+  <p class="small mut" style="margin-top:20px">"Party-split votes" are votes where most Republicans and most Democrats voted opposite ways. Attendance only counts votes held while each member was in office. Members who left office are marked and hidden when "Current members only" is on. Independents are grouped with the party they vote with most.</p>
+  </div></section>`;
+  const draw=()=>{const c=COLS[rankSort]; const q=rankQ.trim().toLowerCase();
+    const isSt=q.length===2&&all.some(m=>m.state.toLowerCase()===q);
+    const ranked=[...all].sort(c[1]); const pos=new Map(ranked.map((m,i)=>[m.id,i+1]));
+    const l=ranked.filter(m=>(!rankParty||m.side===rankParty)&&(!q||(isSt?m.state.toLowerCase()===q:(nameFmt(m.name).toLowerCase().includes(q)||m.name.toLowerCase().includes(q)))));
+    document.getElementById('rt').innerHTML=`<div class="scroll"><table class="rk-lb"><thead><tr><th>Rank</th><th>Member</th><th class="num">Breaks from party</th><th class="num">Trend</th><th class="num">Shows up</th><th class="num rk-hide">Liberal to conservative</th></tr></thead><tbody>${l.slice(0,q||rankParty?600:50).map(m=>`<tr><td><b>#${pos.get(m.id)}</b></td><td>${mlink(m,ch)} <span class="small mut">${esc(m.state)}</span>${m.left?` <span class="pill small">Left office ${esc(m.left.slice(0,7))}</span>`:''}</td><td class="num">${m._ind.toFixed(1)}%</td><td class="num">${arrow(m)}</td><td class="num">${m._att==null?"–":m._att.toFixed(1)+"%"}</td><td class="num rk-hide"><span class="rk-lr"><i style="left:${((m._lib-1)/Math.max(1,all.length-1)*100).toFixed(1)}%"></i></span></td></tr>`).join('')}</tbody></table></div>${!q&&!rankParty&&l.length>50?`<p class="small mut">Showing the top 50. Search a name or state, or pick a party, to see more.</p>`:''}`};
+  const kdraw=()=>{const el=document.getElementById('kv');
+    const head=`<thead><tr><th>Member</th>${keys.map(r=>`<th class="num kvh"><a href="#v-${ch}-${r.n}" title="${esc(r.desc||r.q)}">${esc(KVL[ch+r.n]||r.bill)}</a></th>`).join('')}</tr></thead>`;
+    if(!rankState){el.innerHTML=`<div class="scroll"><table class="kvt">${head}<tbody><tr><td class="mut">Pick a state above</td>${keys.map(r=>`<td class="num small mut">${r.yea}-${r.nay}</td>`).join('')}</tr></tbody></table></div>`;return}
+    const ms=C.members.filter(m=>m.state===rankState).sort((a,b)=>(a.district||0)-(b.district||0));
+    const cell=c=>c==='Y'?'<span class="v vY">Yes</span>':c==='N'?'<span class="v vN">No</span>':c==='-'?'<span class="v vM">Missed</span>':'<span class="small mut">·</span>';
+    el.innerHTML=`<div class="scroll"><table class="kvt">${head}<tbody>${ms.map(m=>`<tr><td>${mlink(m,ch)}${ch==='H'&&m.district?` <span class="small mut">${m.district}</span>`:''}</td>${keys.map(r=>`<td class="num">${cell(C.votes[m.id][r.n-1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mut">A dot means they were not in office for that vote.</p>`};
+  draw(); kdraw();
+  document.getElementById('rq').addEventListener('input',e=>{rankQ=e.target.value;draw()});
+  document.getElementById('rp').addEventListener('change',e=>{rankParty=e.target.value;draw()});
+  document.getElementById('rs').addEventListener('change',e=>{rankSort=e.target.value;draw()});
+  document.getElementById('kst').addEventListener('change',e=>{rankState=e.target.value;kdraw()});
+  document.getElementById('rvt').addEventListener('change',e=>{rankVT=e.target.value;rankings()});
+  document.getElementById('rwt').addEventListener('change',e=>{rankWt=e.target.checked;rankings()});
+  document.getElementById('rcur').addEventListener('change',e=>{rankCur=e.target.checked;rankings()});
+  app.querySelectorAll('[data-rc]').forEach(b=>b.addEventListener('click',()=>{rankCh=b.dataset.rc;rankings()}));
+}
+const KVL={H584:'Housing',S841:'Housing',H649:'Socialism res.',H288:'Epstein files',H693:'Epstein files II',S722:'Mullin to DHS',H189:'Big Beautiful Bill',S372:'Big Beautiful Bill',S644:'ACA subsidies (advance)',H371:'ACA subsidies',H658:'Shelve Trump impeachment',H677:'Shelve Hegseth impeachment',H101:'SAVE Act',H429:'SAVE America Act'};
+function sdBlock(SD,C,ch){
+  if(!SD.length) return '<p class="mut">No members in this chamber yet.</p>';
+  const pm=Object.fromEntries(C.members.map(m=>[String(m.id),m]));
+  const RES={match:['Match','vY'],mismatch:['Mismatch','vN'],explained:['Explained','vM']};
+  return `<div class="grid sdg">${SD.map(x=>{const m=pm[String(x.id)];const n=x.pairings.length,mt=x.pairings.filter(p=>p.result==='match').length;
+    return `<div class="card"><h3>${m?mlink(m,ch):esc(x.name)} <span class="small mut">${esc(x.state)}</span></h3><p class="small"><b>${mt} of ${n}</b> statements matched the vote</p>
+    ${x.pairings.map(p=>`<div class="sdp"><div><span class="v ${RES[p.result]?.[1]||''}">${RES[p.result]?.[0]||esc(p.result)}</span> <b>${esc(KVL[p.vote]||p.bill)}</b> · voted <b>${p.vote_cast==='Y'?'Yes':'No'}</b></div><q>${esc(p.quote)}</q><div class="small mut">${esc(p.date)} · <a href="${esc(p.url)}" rel="noopener">${esc(p.source_title||'Source')}</a></div>${p.note?`<div class="small">${esc(p.note)}</div>`:''}</div>`).join('')}</div>`}).join('')}</div>`;
+}
+
+async function addSD(ch,id){const P=await get('primer');const C=await get(ch);const x=(P.saysDoes?.members||[]).find(z=>z.ch===ch&&String(z.id)===String(id));if(!x)return;const sec=document.createElement('section');sec.className='band';sec.innerHTML=`<div class="wrap"><h2>${ico('mega')} Says vs. does</h2><p class="small mut">What they said publicly about key bills from your posts, next to how they voted.</p>${sdBlock([x],C,ch)}</div>`;app.appendChild(sec)}
+const scrollMem={}; let curHash=location.hash.slice(1)||'home';
+document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){if(history.length>1)history.back();else location.hash='home'}});
+/* ---------- MONEY ---------- */
+const DK={super:['Super PAC','#111827'],co:['Company','#2563eb'],trade:['Industry trade group','#7c3aed'],union:['Labor union','#d97706'],member:['Membership or issue group','#0d9488'],coop:['Co-op','#65a30d'],pol:["Another politician's PAC",'#db2777'],party:['Party committee','#475569'],other:['Other PAC','#94a3b8']};
+const IND={finance:['Banks, insurance & real estate','#2563eb'],health:['Health care & pharma','#e11d48'],labor:['Labor unions','#d97706'],pols:["Other politicians' PACs",'#db2777'],ag:['Farming, food & drink','#65a30d'],build:['Construction & manufacturing','#a16207'],defense:['Defense & aerospace','#475569'],tech:['Tech, telecom & media','#7c3aed'],transport:['Airlines, autos & shipping','#0891b2'],retail:['Retail, restaurants & hotels','#f59e0b'],power:['Electric utilities & clean energy','#16a34a'],oil:['Oil, gas & mining','#1f2937'],law:['Lawyers & lobbyists','#9333ea'],cons:['Conservative groups','#b91c1c'],lib:['Liberal groups','#1d4ed8'],israel:['Israel policy groups','#0ea5e9'],guns:['Gun policy groups','#78716c'],enviro:['Environmental groups','#15803d'],abortion:['Abortion policy groups','#be185d'],civic:['Other issue & civic groups','#0d9488'],party:['Party committees','#64748b'],unknown:['Not sorted yet','#cbd5e1']};
+const CATIND={'Energy & environment':['oil','power','enviro'],'Health care & safety net':['health'],'Defense & foreign policy':['defense','israel'],'Taxes, budget & spending':['finance'],'Labor, economy & trade':['labor','build','retail','transport'],'Tech, media & privacy':['tech'],'Courts, crime & policing':['guns','law'],'Education & civil rights':['abortion']};
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const usdS=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?'$'+Math.round(n/1e3)+'K':'$'+Math.round(n);
+const dpill=k=>`<span class="pill dk" style="background:${DK[k][1]}">${DK[k][0]}</span>`;
+const ipill=k=>`<span class="pill dk" style="background:${(IND[k]||IND.unknown)[1]}">${(IND[k]||IND.unknown)[0]}</span>`;
+const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const MONEYNOTE='Source: Federal Election Commission records of PAC contributions and outside spending, 2025–2026 election cycle, as filed through early December 2026. Companies cannot give to candidates directly, so company money comes through the company\'s PAC, which is funded by its employees and owners. Donations from individual people are not included yet. Outside spending is money a group spends on its own ads for or against a candidate; it has no dollar limit but cannot be coordinated with the campaign. Only current members of Congress are shown, not their challengers. We sorted donors into industries ourselves from their names; about 2% of the money is not sorted yet.';
+let _MI=null;
+async function moneyIdx(){if(_MI)return _MI;const [H,S,P]=await Promise.all([get('H'),get('S'),get('primer')]);const D=P.donors||[];const mem=[];const g={},x={};
+  for(const [ch,C] of [['H',H],['S',S]])for(const m of C.members){const e={m,ch,tot:0,n:(m.don||[]).length,ind:{},ieF:0,ieA:0,cur:!m.left,fin:m.fin||null,ps:m.fin&&m.fin[0]>50000?m.fin[2]/m.fin[0]:null};
+    for(const [i,a] of (m.don||[])){e.tot+=a;const k=D[i][2]||'unknown';e.ind[k]=(e.ind[k]||0)+a;(g[i]=g[i]||[]).push([m,ch,a])}
+    for(const [i,f,a] of (m.ie||[])){e.ieF+=f;e.ieA+=a;(x[i]=x[i]||[]).push([m,ch,f,a])}
+    mem.push(e)}
+  const by={};mem.forEach(e=>by[e.ch+e.m.id]=e);
+  const rk=(ch,fn)=>{const l=mem.filter(e=>e.ch===ch&&e.cur).sort((a,b)=>fn(b)-fn(a));const o={};l.forEach((e,i)=>o[e.m.id]=i+1);return [o,l.length,l]};
+  const R={};for(const ch of 'HS'){R[ch]={tot:rk(ch,e=>e.tot),ieA:rk(ch,e=>e.ieA),ieF:rk(ch,e=>e.ieF),ind:{}};for(const k in IND)R[ch].ind[k]=rk(ch,e=>e.ind[k]||0);
+    const t=R[ch].tot[2].map(e=>e.tot).sort((a,b)=>a-b);R[ch].med=t[Math.floor(t.length/2)]||0;const ps=R[ch].tot[2].filter(e=>e.ps!=null).map(e=>e.ps).sort((a,b)=>a-b);R[ch].medPs=ps[Math.floor(ps.length/2)]||0}
+  return _MI={D,mem,by,g,x,R,H,S}}
+const hbar=(lab,amt,max,col,extra='',href='')=>`<${href?`a href="${href}"`:'div'} class="hb"${extra}><span class="hbl">${lab}</span><span class="hbt"><i style="width:${Math.max(1,100*amt/(max||1))}%;background:${col}"></i></span><b class="hbv">${usd(amt)}</b></${href?'a':'div'}>`;
+function moneyFlags(e,MI){const f=[];const R=MI.R[e.ch];const chn=e.ch==='S'?'Senate':'House';if(!e.cur)return f;
+  const r=R.tot[0][e.m.id];if(e.tot&&r<=10)f.push(r===1?`Most PAC money of anyone in the ${chn}`:`${ord(r)} most PAC money in the ${chn}`);
+  if(e.tot&&r>R.tot[1]-10)f.push(`Among the 10 least PAC-funded in the ${chn}`);
+  Object.entries(e.ind).sort((a,b)=>b[1]-a[1]).forEach(([k,a])=>{const q=R.ind[k][0][e.m.id];if(a>0&&q<=3&&!['unknown','pols','party'].includes(k))f.push(`${q===1?'Top':ord(q)+' biggest'} recipient of money from ${IND[k][0].toLowerCase()} in the ${chn}`)});
+  if(e.ieA&&R.ieA[0][e.m.id]<=5)f.push(R.ieA[0][e.m.id]===1?`More outside money spent against them than anyone in the ${chn}`:`${ord(R.ieA[0][e.m.id])} most outside money spent against them in the ${chn}`);
+  if(e.ieF&&R.ieF[0][e.m.id]<=5)f.push(R.ieF[0][e.m.id]===1?`More outside money spent to help them than anyone in the ${chn}`:`${ord(R.ieF[0][e.m.id])} most outside money spent to help them in the ${chn}`);
+  if(e.ps!=null&&e.ps>=.6)f.push(`${Math.round(e.ps*100)}% of their campaign money comes from PACs`);if(e.ps!=null&&e.ps<=.05&&e.fin[0]>2e5)f.push(`Only ${Math.round(e.ps*100)}% of their campaign money comes from PACs`);if(e.fin&&e.fin[3]/e.fin[0]>=.3)f.push(`${Math.round(100*e.fin[3]/e.fin[0])}% self-funded`);
+  if(e.tot>20000&&!(e.ind.finance||e.ind.health||e.ind.oil||e.ind.defense||e.ind.tech||e.ind.ag||e.ind.build||e.ind.transport||e.ind.retail||e.ind.power))f.push('Takes no money from business PACs');
+  return f.slice(0,6)}
+function moneySentence(e,MI){const top=Object.entries(e.ind).filter(([k])=>k!=='unknown').sort((a,b)=>b[1]-a[1]);if(!top.length)return '';
+  const nm=k=>IND[k][0].toLowerCase().replace("other politicians' pacs","other politicians' PACs");const share=Math.round(100*(top[0][1]+(top[1]?.[1]||0))/e.tot);
+  let s=`Their PAC money comes mostly from ${nm(top[0][0])}${top[1]?` and ${nm(top[1][0])}`:''} (${share}% of it).`;
+  if(e.ieA>e.ieF*1.5&&e.ieA>1e5)s+=` Outside groups spent ${e.ieF>1e4?(e.ieA/e.ieF).toFixed(e.ieA/e.ieF>=10?0:1)+' times more attacking them than helping them':usdS(e.ieA)+' attacking them'}.`;
+  else if(e.ieF>e.ieA*1.5&&e.ieF>1e5)s+=` Outside groups spent ${e.ieA>1e4?(e.ieF/e.ieA).toFixed(e.ieF/e.ieA>=10?0:1)+' times more helping them than attacking them':usdS(e.ieF)+' helping them'}.`;
+  else if(e.ieA+e.ieF>2e5)s+=` Outside groups spent heavily on both sides of their race.`;
+  return s}
+function cmpLine(e,MI){const R=MI.R[e.ch];const chn=e.ch==='S'?'senator':'House member';if(!e.cur||!R.med||!e.tot)return '';const x=e.tot/R.med;const pct=Math.round(100*(R.tot[1]-R.tot[0][e.m.id])/Math.max(1,R.tot[1]-1));
+  return `That is ${x>=1.15?`about ${x.toFixed(1)} times`:x<=0.87?`about ${Math.round(x*100)}% of`:'about the same as'} the typical ${chn} (${usd(R.med)}), and more than ${pct}% of the ${e.ch==='S'?'Senate':'House'}.`}
+function finBox(e,MI){const f=e.fin;if(!f||f[0]<=0)return '';const [tot,ind,pac,self]=f;const oth=Math.max(0,tot-ind-pac-self);const seg=[['People (individual donors)',ind,'#0d9488'],['PACs and other committees',pac,'#7c3aed'],['Their own money',self,'#d97706'],['Other (transfers, interest, party)',oth,'#94a3b8']].filter(x=>x[1]>0);const medPs=MI.R[e.ch].medPs;const ps=pac/tot;
+  return `<h3>All the money their campaign raised</h3><p><b>${usd(tot)}</b> raised in the 2025–2026 cycle. <b>${Math.round(100*ps)}%</b> came from PACs${medPs?`; the typical ${e.ch==='S'?'senator':'House member'} gets ${Math.round(100*medPs)}%`:''}.</p>
+  <div class="mbar">${seg.map(([l,a,c])=>`<i style="width:${100*a/tot}%;background:${c}" title="${l}: ${usd(a)}"></i>`).join('')}</div>
+  <div class="mleg">${seg.map(([l,a,c])=>`<span class="lg"><i style="background:${c}"></i>${l} <b>${usd(a)}</b> (${Math.round(100*a/tot)}%)</span>`).join('')}</div>
+  <p class="small mut">From the campaign's own FEC reports. It does not split small donors from large ones, and its PAC total can be higher than the itemized list below.</p>`}
+async function addMoney(ch,id){const MI=await moneyIdx();const D=MI.D;const e=MI.by[ch+id];if(!e)return;const m=e.m;const rows=m.don||[];const ie=m.ie||[];
+  const sec=document.createElement('div');sec.className='moneyblk';const f=app.querySelector('.figs');const put=()=>{f?f.after(sec):app.appendChild(sec)};
+  const ieHTML=ie.length?`<h3 style="margin-top:28px">Outside money (super PACs and other groups)</h3>
+  <p class="small mut">Not given to them. Spent by outside groups on ads and mailers about them, with no dollar limit.</p>
+  <div class="iefig"><div><b class="pos">${usd(e.ieF)}</b><span>spent to help them</span></div><div><b class="neg">${usd(e.ieA)}</b><span>spent against them</span></div></div>
+  <div class="hbs">${ie.slice(0,8).map(([i,fo,a])=>`<a class="hb2" href="#d-${i}"><span class="hbl"><b>${esc(D[i][0])}</b> ${dpill(D[i][1])}</span><span class="hb2v">${fo?`<b class="pos">${usdS(fo)} to help</b>`:''}${fo&&a?' · ':''}${a?`<b class="neg">${usdS(a)} against</b>`:''}</span><span class="hbt two">${fo?`<i style="width:${100*fo/(ie[0][1]+ie[0][2])}%;background:#1a7f4b"></i>`:''}<i style="width:${100*a/(ie[0][1]+ie[0][2])}%;background:#c53030"></i></span></a>`).join('')}</div>
+  ${ie.length>8?`<details class="more"><summary>Show all ${ie.length} outside groups</summary><table class="dtab" style="margin-top:10px"><tbody>${ie.slice(8).map(([i,fo,a])=>`<tr><td><a href="#d-${i}">${esc(D[i][0])}</a></td><td class="num">${fo?`<span class="pos">${usd(fo)} to help</span>`:''} ${a?`<span class="neg">${usd(a)} against</span>`:''}</td></tr>`).join('')}</tbody></table></details>`:''}`:'';
+  if(!rows.length){sec.innerHTML=`<h2>${ico('chart')} Who funds them</h2><p class="mut">No direct PAC donations on record for this member in the 2025–2026 cycle. They may not be running again, or we could not match them in FEC records.</p>${ieHTML}${ie.length?`<p class="small mut">${MONEYNOTE}</p>`:''}`;put();return}
+  const inds=Object.entries(e.ind).sort((a,b)=>b[1]-a[1]);const flags=moneyFlags(e,MI);
+  const C=MI[ch];const mv=inds.filter(([k])=>Object.values(CATIND).some(l=>l.includes(k))).slice(0,4).map(([k,a])=>{const cat=Object.keys(CATIND).find(c=>CATIND[c].includes(k));const bc=m.bycat?.[cat];const q=MI.R[ch].ind[k][0][id];return bc?`<tr><td>${ipill(k)}</td><td class="num"><b>${usd(a)}</b><div class="small mut">${e.cur?ord(q)+' most in the '+(ch==='S'?'Senate':'House'):''}</div></td><td>On ${bc[0]} <b>${esc(cat.toLowerCase())}</b> votes where the parties split, they broke from their party ${bc[1]} time${bc[1]===1?'':'s'}. <a href="#votes">See the votes</a></td></tr>`:''}).join('');
+  sec.innerHTML=`<h2>${ico('chart')} Who funds them</h2>
+  <p class="msum">${esc(moneySentence(e,MI))}</p>
+  ${flags.length?`<div class="flags">${flags.map(x=>`<span class="flag">${ico('eye')}${esc(x)}</span>`).join('')}</div>`:''}
+  ${finBox(e,MI)}
+  <h3>PAC money, donor by donor</h3><p><b>${usd(e.tot)}</b> given directly by <b>${rows.length}</b> PACs in the 2025–2026 election cycle. ${cmpLine(e,MI)}</p>
+  <h3 style="margin-top:18px">Where the PAC money comes from</h3><p class="small mut">Tap a bar to see only those donors.</p>
+  <div class="hbs">${inds.slice(0,7).map(([k,a])=>hbar(esc(IND[k][0]),a,inds[0][1],IND[k][1],` data-ik="${k}" role="button" tabindex="0"`)).join('')}</div>
+  ${inds.length>7?`<details class="more"><summary>Show ${inds.length-7} more industries</summary><div class="hbs">${inds.slice(7).map(([k,a])=>hbar(esc(IND[k][0]),a,inds[0][1],IND[k][1],` data-ik="${k}" role="button" tabindex="0"`)).join('')}</div></details>`:''}
+  <h3 style="margin-top:22px" id="dlh">Every donor</h3>
+  <input class="in" id="dq" placeholder="Search donors, like Chevron or Teamsters" aria-label="Search donors" style="margin:6px 0 10px">
+  <div id="dt"></div>${ieHTML}
+  ${mv?`<h3 style="margin-top:28px">Their money next to their votes</h3><p class="small mut">This shows the money and the votes side by side. It does not prove the money caused a vote.</p><div class="scroll"><table class="dtab">${mv}</table></div>`:''}
+  <p style="margin-top:16px"><a class="btn" href="#cmp-${ch}${id}">Compare with another politician</a></p>
+  <p class="small mut">${MONEYNOTE}</p>`;
+  put();let fk='',q='',lim=10;
+  const draw=()=>{const r=rows.filter(([i])=>(!fk||(D[i][2]||'unknown')===fk)&&(!q||D[i][0].toLowerCase().includes(q)));
+    document.getElementById('dlh').innerHTML=fk?`${esc(IND[fk][0])} donors <button class="chip" id="dclr">Show every donor</button>`:'Every donor';
+    document.getElementById('dt').innerHTML=`<div class="hbs">${r.slice(0,lim).map(([i,a])=>hbar(`<b>${esc(D[i][0])}</b> <span class="small mut">${esc(DK[D[i][1]][0])}${D[i][3]?' · industry is our best guess':''}</span>`,a,rows[0][1],(IND[D[i][2]]||IND.unknown)[1],'',`#d-${i}`)).join('')}</div>${r.length>lim?`<button class="btn" id="dmore">Show all ${r.length} donors</button>`:`<p class="small mut">${r.length} donor${r.length===1?'':'s'} shown.</p>`}`;
+    const b=document.getElementById('dmore');if(b)b.onclick=()=>{lim=1e9;draw()};const c=document.getElementById('dclr');if(c)c.onclick=()=>{fk='';sec.querySelectorAll('[data-ik]').forEach(x=>x.classList.remove('on'));draw()}};
+  draw();sec.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{fk=fk===b.dataset.ik?'':b.dataset.ik;sec.querySelectorAll('[data-ik]').forEach(x=>x.classList.toggle('on',x.dataset.ik===fk));lim=10;draw()});
+  document.getElementById('dq').oninput=ev=>{q=ev.target.value.toLowerCase().trim();draw()};
+}
+function fundersBox(i,MI){const P=cache.primer||{};const fu=(P.funders||{})[i];if(!fu||!fu.length)return '';const mx=fu[0][1];const fk=s=>s.toLowerCase().replace(/[^a-z]/g,'');const par=P.fundersByName||{};
+  return `<h2 style="margin-top:24px">Who funds this super PAC</h2><p class="small mut">Its biggest funders this election cycle, from its largest receipts in FEC records. Smaller donors are not listed.</p><div class="hbs">${fu.map(([n,a])=>{const pp=par[fk(n)];return hbar(`<b>${esc(n)}</b>${pp?`<div class="small mut">which is funded mainly by ${pp.slice(0,3).map(([pn,pa])=>`${esc(pn)} (${usdS(pa)})`).join(', ')}</div>`:''}`,a,mx,'#111827')}).join('')}</div>`}
+function donorSide(xr){let R=0,Dm=0;xr.forEach(([m,,f,a])=>{if(m.side==='R'){R+=f;Dm+=a}else{Dm+=f;R+=a}});return {R,D:Dm}}
+async function donor(i){loading();const MI=await moneyIdx();const {g,x,D}=MI;const d=D[i];if(!d){app.innerHTML='<div class="load">Donor not found.</div>';return}
+  const rows=(g[i]||[]).slice().sort((a,b)=>b[2]-a[2]);const tot=rows.reduce((a,r)=>a+r[2],0);const sp={R:0,D:0};rows.forEach(([m,,a])=>{sp[m.side==='R'?'R':'D']+=a});
+  const xr=(x[i]||[]).slice().sort((a,b)=>(b[2]+b[3])-(a[2]+a[3]));const xF=xr.reduce((a,r)=>a+r[2],0),xA=xr.reduce((a,r)=>a+r[3],0);const sd=donorSide(xr);
+  const flags=[];if(tot>20000){const pr=sp.R/tot;if(pr>=.9)flags.push(`Gives ${Math.round(pr*100)}% to Republicans`);else if(pr<=.1)flags.push(`Gives ${Math.round(100-pr*100)}% to Democrats`);else if(pr>=.45&&pr<=.55)flags.push('Gives almost evenly to both parties')}
+  if(xF+xA>50000){const pr=sd.R/(sd.R+sd.D);flags.push(pr>=.8?`Outside spending works for Republicans (${Math.round(pr*100)}%)`:pr<=.2?`Outside spending works for Democrats (${Math.round(100-pr*100)}%)`:'Outside spending helps and hurts both parties')}
+  {const fu=(cache.primer?.funders||{})[i];if(fu&&fu.length){const t=fu.reduce((a,r)=>a+r[1],0);if(fu[0][1]/t>=.6)flags.push(`Mostly funded by ${fu[0][0]}`)}}
+  if(rows.length>=200)flags.push(`Gives to ${rows.length} members, more than a third of Congress`);
+  const mx=rows[0]?.[2]||1,mxx=xr[0]?(xr[0][2]+xr[0][3]):1;
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#money">Who funds who</a>')}
+  <div>${dpill(d[1])} ${ipill(d[2]||'unknown')}${d[3]?' <span class="small mut">industry is our best guess</span>':''}</div><h1 style="margin-top:10px">${esc(d[0])}</h1>
+  ${flags.length?`<div class="flags">${flags.map(z=>`<span class="flag">${ico('eye')}${esc(z)}</span>`).join('')}</div>`:''}
+  ${rows.length?`<p class="lede">Gave <b>${usd(tot)}</b> directly to <b>${rows.length}</b> members of Congress in the 2025–2026 election cycle.</p>
+  <div class="mbar"><i style="width:${100*sp.R/(tot||1)}%;background:var(--R)"></i><i style="width:${100*sp.D/(tot||1)}%;background:var(--D)"></i></div>
+  <p class="small"><span class="pR"><b>${usd(sp.R)}</b> to Republicans (${tot?Math.round(100*sp.R/tot):0}%)</span> · <span class="pD"><b>${usd(sp.D)}</b> to Democrats (${tot?Math.round(100*sp.D/tot):0}%)</span></p>`:''}
+  ${xr.length?`<h2 style="margin-top:24px">Outside spending</h2><p>Spent <b class="pos">${usd(xF)}</b> to help and <b class="neg">${usd(xA)}</b> against current members, on its own ads and mailers. Counting attacks on one party as help for the other, <b>${Math.round(100*sd.R/((sd.R+sd.D)||1))}%</b> of it worked for Republicans and <b>${Math.round(100*sd.D/((sd.R+sd.D)||1))}%</b> for Democrats.</p>
+  <div class="hbs">${xr.map(([m,ch,f,a])=>`<div class="hb2"><span class="hbl">${mlink(m,ch)} <span class="small mut">${esc(m.state)}</span></span><span class="hb2v">${f?`<b class="pos">${usdS(f)} to help</b>`:''}${f&&a?' · ':''}${a?`<b class="neg">${usdS(a)} against</b>`:''}</span><span class="hbt two">${f?`<i style="width:${100*f/mxx}%;background:#1a7f4b"></i>`:''}<i style="width:${100*a/mxx}%;background:#c53030"></i></span></div>`).join('')}</div>`:''}
+  ${fundersBox(i,MI)}
+  ${rows.length?`<h2 style="margin-top:24px">Direct donations</h2><div class="hbs">${rows.map(([m,ch,a])=>hbar(`${mlink(m,ch)} <span class="small mut">${esc(m.state)} · ${ch==='S'?'Senate':'House'}</span>`,a,mx,m.side==='R'?'var(--R)':'var(--D)')).join('')}</div>`:''}
+  <p style="margin-top:16px"><a class="btn" href="#cmpd-${i}">Compare with another donor</a></p>
+  <p class="small mut">${MONEYNOTE}</p></div></section>`}
+async function money(tab){loading();const MI=await moneyIdx();const {g,x,D,mem}=MI;tab=tab||'donors';
+  const list=D.map((d,i)=>{const r=g[i]||[];let t=0,R=0;r.forEach(([m,,a])=>{t+=a;if(m.side==='R')R+=a});const xr=x[i]||[];let o=0;xr.forEach(z=>{o+=z[2]+z[3]});return {i,n:d[0],k:d[1],ind:d[2]||'unknown',t,o,c:new Set([...r,...xr].map(z=>z[0].id)).size,R}}).filter(z=>z.c).sort((a,b)=>(b.t+b.o)-(a.t+a.o));
+  const grand=list.reduce((a,z)=>a+z.t,0),grandO=list.reduce((a,z)=>a+z.o,0);
+  const it={};list.forEach(z=>{it[z.ind]=(it[z.ind]||0)+z.t});const its=Object.entries(it).sort((a,b)=>b[1]-a[1]);
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}
+  <h1>Who funds who</h1><p class="lede">${list.length.toLocaleString()} PACs gave <b>${usd(grand)}</b> directly to current members of Congress in the 2025–2026 cycle. Outside groups such as super PACs spent another <b>${usd(grandO)}</b> on ads for or against them, with no dollar limit.</p>
+  <div class="tabs"><a class="tab ${tab==='donors'?'on':''}" href="#money">Donors</a><a class="tab ${tab==='pols'?'on':''}" href="#money-pols">Politicians</a><a class="tab" href="#cmp">Compare two</a></div>
+  <div id="mbody"></div><p class="small mut" style="margin-top:20px">${MONEYNOTE}</p></div></section>`;
+  const body=document.getElementById('mbody');
+  if(tab==='pols'){let chf='',sort='tot',q='',lim=25;
+    const SORTS={tot:['Most PAC money',e=>e.tot,-1],least:['Least PAC money',e=>e.tot,1],raised:['Most money raised overall',e=>e.fin?e.fin[0]:0,-1],psH:['Biggest share of money from PACs (%)',e=>e.ps==null?-1:Math.round(e.ps*1000)/10,-1],psL:['Smallest share of money from PACs (%)',e=>e.ps==null?999:Math.round(e.ps*1000)/10,1],self:['Most of their own money put in',e=>e.fin?e.fin[3]:0,-1],ieA:['Most outside money against them',e=>e.ieA,-1],ieF:['Most outside money helping them',e=>e.ieF,-1],...Object.fromEntries(Object.entries(IND).filter(([k])=>!['unknown','party'].includes(k)).map(([k,v])=>['i_'+k,['Most from '+v[0].toLowerCase(),e=>e.ind[k]||0,-1]]))};
+    body.innerHTML=`<div class="mleg" style="margin-top:14px"><select class="in" id="psort" style="max-width:340px" aria-label="Rank by">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="in" id="pch" style="max-width:180px" aria-label="Chamber"><option value="">House and Senate</option><option value="H">House</option><option value="S">Senate</option></select></div><input class="in" id="pq" placeholder="Search a name or state (MI)" aria-label="Search politicians" style="margin:10px 0"><div id="pt"></div>`;
+    const draw=()=>{const [lab,fn,dir]=SORTS[sort];const r=mem.filter(e=>e.cur&&!TERR.has(e.m.state)&&(!chf||e.ch===chf)&&(sort!=='least'||e.tot>0)&&(!sort.startsWith('ps')||e.ps!=null)&&(!q||(nameFmt(e.m.name)+' '+e.m.state).toLowerCase().includes(q))).sort((a,b)=>dir*(fn(a)-fn(b)));const mx=Math.max(...r.map(fn),1);
+      document.getElementById('pt').innerHTML=`<div class="hbs">${r.slice(0,lim).map((e,n)=>hbar(`<span class="rkn">${n+1}</span> ${mlink(e.m,e.ch)} <span class="small mut">${esc(e.m.state)} · ${e.ch==='S'?'Senate':'House'}</span>`,fn(e),mx,e.m.side==='R'?'var(--R)':'var(--D)').replace(/<b class="hbv">\$([\d.,]+)<\/b>/,(z,v)=>sort.startsWith('ps')?`<b class="hbv">${fn(e)}%</b>`:z)).join('')}</div>${r.length>lim?`<button class="btn" id="pmore">Show all ${r.length}</button>`:''}`;
+      const b=document.getElementById('pmore');if(b)b.onclick=()=>{lim=1e9;draw()}};
+    draw();document.getElementById('psort').onchange=e=>{sort=e.target.value;draw()};document.getElementById('pch').onchange=e=>{chf=e.target.value;draw()};document.getElementById('pq').oninput=e=>{q=e.target.value.toLowerCase().trim();draw()};return}
+  let fi='',fk='',q='',lim=40,even=false;
+  body.innerHTML=`<h3 style="margin-top:18px">PAC money by industry</h3><p class="small mut">Tap a bar to see that industry's donors.</p><div class="hbs">${its.map(([k,a])=>hbar(esc(IND[k][0]),a,its[0][1],IND[k][1],` data-ik="${k}" role="button" tabindex="0"`)).join('')}</div>
+  <h3 style="margin-top:22px" id="dlh">Biggest donors</h3>
+  <div class="mleg"><select class="in" id="dkk" style="max-width:260px" aria-label="Donor type"><option value="">All donor types</option>${Object.entries(DK).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><label class="chk"><input type="checkbox" id="dev"> Only donors that give almost evenly to both parties</label></div>
+  <input class="in" id="dq" placeholder="Search donors, like Chevron or Teamsters" aria-label="Search donors" style="margin:10px 0"><div id="dt"></div>`;
+  const draw=()=>{const r=list.filter(z=>(!fi||z.ind===fi)&&(!fk||z.k===fk)&&(!q||z.n.toLowerCase().includes(q))&&(!even||(z.t>=50000&&z.R/z.t>=.45&&z.R/z.t<=.55)));const mx=Math.max(...r.map(z=>z.t+z.o),1);
+    document.getElementById('dlh').innerHTML=fi?`${esc(IND[fi][0])}: biggest donors <button class="chip" id="dclr">Show every industry</button>`:'Biggest donors';
+    document.getElementById('dt').innerHTML=`<div class="hbs">${r.slice(0,lim).map((z,n)=>`<a class="hb2" href="#d-${z.i}"><span class="hbl"><span class="rkn">${n+1}</span> <b>${esc(z.n)}</b> ${dpill(z.k)}</span><span class="hb2v">${z.t?`<b>${usdS(z.t)}</b> given to ${z.c} members · <span class="pR">${Math.round(100*z.R/z.t)}% R</span> <span class="pD">${Math.round(100-100*z.R/z.t)}% D</span>`:''}${z.t&&z.o?' · ':''}${z.o?`<b>${usdS(z.o)}</b> outside spending`:''}</span><span class="hbt two"><i style="width:${100*z.R/mx}%;background:var(--R)"></i><i style="width:${100*(z.t-z.R)/mx}%;background:var(--D)"></i><i style="width:${100*z.o/mx}%;background:#111827"></i></span></a>`).join('')}</div>${r.length>lim?`<button class="btn" id="dmore">Show all ${r.length}</button>`:`<p class="small mut">${r.length} shown. Bars: red = to Republicans, blue = to Democrats, black = outside spending.</p>`}`;
+    const b=document.getElementById('dmore');if(b)b.onclick=()=>{lim=1e9;draw()};const c=document.getElementById('dclr');if(c)c.onclick=()=>{fi='';body.querySelectorAll('[data-ik]').forEach(z=>z.classList.remove('on'));draw()}};
+  draw();body.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{fi=fi===b.dataset.ik?'':b.dataset.ik;body.querySelectorAll('[data-ik]').forEach(z=>z.classList.toggle('on',z.dataset.ik===fi));lim=40;draw()});
+  document.getElementById('dkk').onchange=e=>{fk=e.target.value;draw()};document.getElementById('dev').onchange=e=>{even=e.target.checked;draw()};document.getElementById('dq').oninput=e=>{q=e.target.value.toLowerCase().trim();draw()};
+}
+async function compare(a0,kind){loading();const MI=await moneyIdx();const {D,mem,g,x}=MI;kind=kind||'p';
+  const pols=mem.filter(e=>e.tot||e.ieA||e.ieF).sort((a,b)=>nameFmt(a.m.name).localeCompare(nameFmt(b.m.name)));
+  const dons=D.map((d,i)=>({i,n:d[0],t:(g[i]||[]).reduce((s,r)=>s+r[2],0)+(x[i]||[]).reduce((s,r)=>s+r[2]+r[3],0)})).filter(z=>z.t>0).sort((a,b)=>b.t-a.t);
+  const opts=kind==='p'?pols.map(e=>[e.ch+e.m.id,`${nameFmt(e.m.name)} (${e.m.side}-${e.m.state}, ${e.ch==='S'?'Senate':'House'})`]):dons.map(z=>[String(z.i),z.n]);
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#money">Who funds who</a>')}
+  <h1>Compare two</h1><div class="tabs"><a class="tab ${kind==='p'?'on':''}" href="#cmp">Two politicians</a><a class="tab ${kind==='d'?'on':''}" href="#cmpd">Two donors</a></div>
+  <p class="small mut">Type a few letters in each box, then tap a name from the list that appears.</p>
+  <div class="two"><div class="pk"><input class="in" id="ca" autocomplete="off" placeholder="First ${kind==='p'?'politician: type a name or state':'donor: type a name'}" aria-label="First"><div class="pkl" hidden></div></div><div class="pk"><input class="in" id="cb" autocomplete="off" placeholder="Second ${kind==='p'?'politician: type a name or state':'donor: type a name'}" aria-label="Second"><div class="pkl" hidden></div></div></div>
+  <div id="cout" style="margin-top:20px"></div><p class="small mut" style="margin-top:20px">${MONEYNOTE}</p></div></section>`;
+  const byL=Object.fromEntries(opts.map(([k,l])=>[l,k])),byK=Object.fromEntries(opts);const A=document.getElementById('ca'),B=document.getElementById('cb');if(a0&&byK[a0])A.value=byK[a0];
+  const colP=e=>{const inds=Object.entries(e.ind).sort((a,b)=>b[1]-a[1]).slice(0,6);return `<div><h3>${mlink(e.m,e.ch)}</h3><p class="small">${esc(moneySentence(e,MI))}</p><div class="iefig">${e.fin?`<div><b>${usdS(e.fin[0])}</b><span>raised in total · ${Math.round(100*e.fin[2]/e.fin[0])}% from PACs</span></div>`:''}<div><b>${usdS(e.tot)}</b><span>from ${e.n} PACs</span></div><div><b class="pos">${usdS(e.ieF)}</b><span>outside money to help</span></div><div><b class="neg">${usdS(e.ieA)}</b><span>outside money against</span></div></div><div class="hbs">${inds.map(([k,a])=>hbar(esc(IND[k][0]),a,inds[0][1],IND[k][1])).join('')}</div></div>`};
+  const colD=i=>{const r=g[i]||[],xr=x[i]||[];const t=r.reduce((s,z)=>s+z[2],0),R=r.filter(z=>z[0].side==='R').reduce((s,z)=>s+z[2],0),o=xr.reduce((s,z)=>s+z[2]+z[3],0);const top=r.slice().sort((a,b)=>b[2]-a[2]).slice(0,6);return `<div><h3><a href="#d-${i}">${esc(D[i][0])}</a></h3><div>${dpill(D[i][1])} ${ipill(D[i][2]||'unknown')}</div><div class="iefig"><div><b>${usd(t)}</b><span>given to ${r.length} members</span></div><div><b>${usdS(o)}</b><span>outside spending</span></div></div>${t?`<div class="mbar"><i style="width:${100*R/t}%;background:var(--R)"></i><i style="width:${100-100*R/t}%;background:var(--D)"></i></div><p class="small">${Math.round(100*R/t)}% to Republicans · ${Math.round(100-100*R/t)}% to Democrats</p>`:''}<div class="hbs">${top.map(([m,ch,a])=>hbar(mlink(m,ch),a,top[0][2],m.side==='R'?'var(--R)':'var(--D)')).join('')}</div></div>`};
+  const draw=()=>{const a=byL[A.value],b=byL[B.value];const o=document.getElementById('cout');if(!a||!b){o.innerHTML=a||b?`<div class="two">${a?(kind==='p'?colP(MI.by[a]):colD(+a)):'<div></div>'}${b?(kind==='p'?colP(MI.by[b]):colD(+b)):'<div></div>'}</div>`:'';return}
+    if(kind==='p'){const ea=MI.by[a],eb=MI.by[b];const ma=new Map(ea.m.don||[]),mb=new Map(eb.m.don||[]);const sh=[...ma.keys()].filter(i=>mb.has(i)).map(i=>[i,ma.get(i),mb.get(i)]).sort((p,q)=>(q[1]+q[2])-(p[1]+p[2]));
+      o.innerHTML=`<div class="two">${colP(ea)}${colP(eb)}</div><h3 style="margin-top:24px">${sh.length} donors gave to both</h3><p class="small mut">${ma.size-sh.length} gave only to ${esc(nameFmt(ea.m.name))} · ${mb.size-sh.length} gave only to ${esc(nameFmt(eb.m.name))}</p><div class="scroll"><table class="dtab"><thead><tr><th>Donor</th><th class="num">${esc(nameFmt(ea.m.name))}</th><th class="num">${esc(nameFmt(eb.m.name))}</th></tr></thead><tbody>${sh.slice(0,40).map(([i,p,q])=>`<tr><td><a href="#d-${i}">${esc(D[i][0])}</a></td><td class="num">${usd(p)}</td><td class="num">${usd(q)}</td></tr>`).join('')}</tbody></table></div>`}
+    else{const ra=new Map((g[a]||[]).map(z=>[z[1]+z[0].id,z])),rb=new Map((g[b]||[]).map(z=>[z[1]+z[0].id,z]));const sh=[...ra.keys()].filter(k=>rb.has(k)).map(k=>[ra.get(k),rb.get(k)]).sort((p,q)=>(q[0][2]+q[1][2])-(p[0][2]+p[1][2]));
+      o.innerHTML=`<div class="two">${colD(+a)}${colD(+b)}</div><h3 style="margin-top:24px">${sh.length} politicians got money from both</h3><div class="scroll"><table class="dtab"><thead><tr><th>Politician</th><th class="num">${esc(D[a][0])}</th><th class="num">${esc(D[b][0])}</th></tr></thead><tbody>${sh.slice(0,40).map(([p,q])=>`<tr><td>${mlink(p[0],p[1])}</td><td class="num">${usd(p[2])}</td><td class="num">${usd(q[2])}</td></tr>`).join('')}</tbody></table></div>`}};
+  const pick=inp=>{const box=inp.nextElementSibling;const show=()=>{const q=inp.value.toLowerCase().trim();const m=(q?opts.filter(([k,l])=>l.toLowerCase().includes(q)):opts).slice(0,12);box.innerHTML=m.map(([k,l])=>`<button type="button" data-l="${esc(l)}">${esc(l)}</button>`).join('')||'<div class="small mut" style="padding:8px 12px">No match</div>';box.hidden=false};
+    inp.addEventListener('input',()=>{show();draw()});inp.addEventListener('focus',()=>{inp.select();show()});box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;inp.value=b.dataset.l;box.hidden=true;inp.blur();draw()});inp.addEventListener('blur',()=>setTimeout(()=>{box.hidden=true},150))};
+  pick(A);pick(B);draw()}
+async function voteMoney(ch,n){const MI=await moneyIdx();const C=MI[ch];const r=C.rollcalls.find(z=>z.n==n);if(!r)return;const inds=CATIND[r.cat];if(!inds)return;
+  const rowsH=inds.map(k=>{let y=[0,0],no=[0,0];for(const m of C.members){const c=C.votes[m.id][r.n-1];const e=MI.by[ch+m.id];const a=e?.ind[k]||0;if(c==='Y'){y[0]+=a;y[1]++}else if(c==='N'){no[0]+=a;no[1]++}}
+    if(!y[1]||!no[1]||(!y[0]&&!no[0]))return '';const ay=y[0]/y[1],an=no[0]/no[1];const mx=Math.max(ay,an,1);return `<div style="margin-top:12px">${ipill(k)}<div class="hbs">${hbar('Average Yes voter got',ay,mx,'#1a7f4b')}${hbar('Average No voter got',an,mx,'#c53030')}</div></div>`}).join('');
+  if(!rowsH)return;const d=document.createElement('div');d.className='moneyblk';d.innerHTML=`<h2>${ico('chart')} The money behind this vote</h2><p class="small mut">This vote was about ${esc(r.cat.toLowerCase())}. Here is how much PAC money from related industries the Yes side and the No side took this election cycle. It shows the money and the vote side by side; it does not prove the money caused the vote, and parties often explain the gap.</p>${rowsH}`;
+  const t=app.querySelector('.two');if(t)t.before(d)}
+async function route(){
+  scrollMem[curHash]=window.scrollY;
+  const h=location.hash.slice(1)||'home'; curHash=h; let m; const top=h.split('-')[0];
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===h||(a.dataset.r==='home'&&['f','s'].includes(top))||(a.dataset.r==='congress'&&['st','m'].includes(top))||(a.dataset.r==='votes'&&top==='v')||(a.dataset.r==='money'&&['d','money','cmp','cmpd'].includes(top))));
+  try{
+    if(h==='home') await home();
+    else if(m=h.match(/^f-(.+)$/)) await folder(m[1]);
+    else if(m=h.match(/^s-(.+)$/)) await story(m[1]);
+    else if(h==='congress') await congress();
+    else if(m=h.match(/^st-([A-Z]{2})$/)) await stateView(m[1]);
+    else if(m=h.match(/^m-([HS])-(\d+)$/)) {await member(m[1],m[2]); await addMoney(m[1],m[2]); await addSD(m[1],m[2]);}
+    else if(h==='trends') await trends();
+    else if(h==='rank') await rankings();
+    else if(h==='votes') await votes();
+    else if(m=h.match(/^v-([HS])-(\d+)$/)) {await voteDetail(m[1],m[2]); await voteMoney(m[1],m[2]);}
+    else if(h==='money') await money();
+    else if(h==='money-pols') await money('pols');
+    else if(m=h.match(/^cmp(d?)(?:-(.+))?$/)) await compare(m[2],m[1]?'d':'p');
+    else if(m=h.match(/^d-(\d+)$/)) await donor(+m[1]);
+    else if(h==='primer') await primer();
+    else await home();
+    await fillSplits();
+    requestAnimationFrame(()=>window.scrollTo(0,scrollMem[h]||0));
+  }catch(e){app.innerHTML=`<div class="load">Something went wrong loading this page. ${esc(e.message)}</div>`}
+}
+window.addEventListener('hashchange',route); route();
+}
+</script>
+</body>
+</html>
