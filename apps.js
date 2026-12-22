@@ -13,6 +13,9 @@ window.MF_APPS = [
     url:"bigdawgz-dugout/", repo:"bigdawgz-dugout", test:"bigdawgz-dugout-next/", stats:"basepaths",
     about:"The BigDawgz 12U team app. Players get drills, homework, the Arcade and the Film Room; parents follow the schedule; coaches run the calendar, assign work and review video. Sign in as Player, Coach or Parent." },
 
+  { id:"cleary-hub", group:"Cleary University", name:"Cleary Baseball Hub", sub:"Every Cleary app and project in one place", icon:"cleary-hub.png",
+    url:"cleary-hub/", repo:"cleary-hub",
+    about:"The main page for all things Cleary baseball: player apps, scouting tools and the shared project list for Beck and Marty." },
   { id:"pdps", group:"Cleary University", name:"Cleary Pitching PDPs", sub:"Player development plans", icon:"pdps.png",
     url:"Cleary-PDP-s/", repo:"Cleary-PDP-s",
     about:"Player development plans for the Cleary pitching staff." },
@@ -66,9 +69,6 @@ window.MF_APPS = [
   { id:"basepaths-next", group:"Work in progress", wip:"Test build", name:"Basepaths", sub:"Try new Basepaths changes before families see them", icon:"basepaths.png",
     url:"bigdawgz-dugout-next/", repo:"bigdawgz-dugout-next",
     about:"The Basepaths test copy. New changes land here first, running on sample data, before they go to the real app." },
-  { id:"clubhouse", group:"Work in progress", wip:"Test build", name:"Cleary Clubhouse", sub:"Sandbox copy of the Cleary pitching app", icon:"pdps.png",
-    url:"Cleary-Clubhouse/", repo:"Cleary-Clubhouse",
-    about:"A sandbox copy of the Cleary pitching app for trying changes." },
   { id:"survivor", group:"Work in progress", wip:"New", name:"Survivor Path Planner", sub:"Sleeper survivor pool picks · saves on this phone", icon:"survivor.png",
     url:"fantasy-hub/survivor/", repo:"fantasy-hub", path:"survivor",
     about:"Plan survivor pool picks week by week. Picks save on the phone you use." }
