@@ -25,6 +25,7 @@
   .hero .sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.45}
   .wip{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);border:1px solid rgba(165,243,252,.45);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:4px}
   .updated{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .updated[hidden]{display:none}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
   .primary{background:linear-gradient(135deg,#e0fbff,var(--accent) 55%,#5fc7d6);color:#06202a;box-shadow:0 6px 24px rgba(165,243,252,.2)}
@@ -91,7 +92,7 @@ function openSheet(html){$("#sheetBox").innerHTML=html+'<button class="btn secon
 function closeSheet(){$("#sheet").classList.remove("on")}
 
 function render(){
-  const url = BASE + A.url;
+  const url = appUrl();
   document.title = A.name + " · Main Frame";
   const sms = window.MF_CONTACT_SMS;
   $("#main").innerHTML = `
@@ -126,7 +127,7 @@ function render(){
 }
 
 /* ---------- actions ---------- */
-function appUrl(){return BASE + A.url}
+function appUrl(){return /^https:/.test(A.url) ? A.url : BASE + A.url}
 async function share(){
   if (navigator.share) { try { await navigator.share({title:A.name, text:A.sub, url:appUrl()}); } catch(e){} }
   else copyLink();

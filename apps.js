@@ -1,4 +1,5 @@
 /* Main Frame app list. One entry per app card (app/?a=<id>).
+   url   = folder under MF_BASE, or a full https address for an app hosted somewhere else
    repo  = GitHub repo under KeeganBeckstrom-CU (for "Updated", "What's new" and update counts)
    path  = only count changes inside this folder of the repo (apps that share a repo)
    test  = test-build address, shown as an extra button
@@ -57,6 +58,10 @@ window.MF_APPS = [
   { id:"parlay", group:"Fantasy", name:"Group Parlay", sub:"Weekly group picks", icon:"parlay.png",
     url:"group-parlay/", repo:"group-parlay",
     about:"Weekly NFL group picks: everyone votes and the group builds the parlay." },
+
+  { id:"card-desk", group:"Sports Cards", name:"Card Desk", sub:"Underpriced cards on eBay · passcode", icon:"card-desk.png",
+    url:"https://card-desk.pages.dev/?new=1",
+    about:"Finds eBay card auctions and Buy It Now listings priced under what the card really sells for, across every MLB, NBA and NFL team. Swipe through deals one at a time, check the recent sales and save the good ones. Private: it opens with a passcode." },
 
   { id:"beer", group:"Work & Home", name:"Beer Stocking", sub:"Backstock & Truck Day", icon:"beer.png",
     url:"Beer-Stocking/", repo:"Beer-Stocking",
