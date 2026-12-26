@@ -44,6 +44,7 @@ async function load(coll) {
   } else ({ data: rows, error } = await sb.from("slab_docs").select("id,data").eq("owner", me.id).eq("coll", coll).order("id"));
   if (error) throw error;
   const o = Object.fromEntries(rows.map(r => [r.id, r.data]));
+  if (coll === "settings") { delete o.cardhedge; const k = await sb.rpc("slab_key_on"); if (k.data) o.cardhedge = { key: "saved" }; }
   await signPhotos(Object.values(o).flatMap(photosOf));
   return o;
 }
@@ -66,6 +67,7 @@ function listen(coll, id, cb, onErr) {
 function guard(coll) { if (view === "shared" && coll === "cards") throw Object.assign(new Error("view only"), { code: "read_only" }); }
 async function setDoc(coll, id, data) {
   guard(coll); data = JSON.parse(JSON.stringify(data));
+  if (coll === "settings" && id === "cardhedge") { await saveKey(data.key); return; }
   const { error } = await sb.from("slab_docs").upsert({ owner: me.id, coll, id, data, updated_at: new Date().toISOString() });
   if (error) throw error;
   const old = cache[coll]?.[id], keep = new Set(photosOf(data));
@@ -74,10 +76,17 @@ async function setDoc(coll, id, data) {
 }
 async function delDoc(coll, id) {
   guard(coll);
+  if (coll === "settings" && id === "cardhedge") { await saveKey(null); return; }
   const { error } = await sb.from("slab_docs").delete().eq("owner", me.id).eq("coll", coll).eq("id", id);
   if (error) throw error;
   const old = cache[coll]?.[id]; if (cache[coll]) delete cache[coll][id]; tell(coll); await dropPhotos(photosOf(old));
 }
+/* The Card Hedge key goes straight to the database, which never gives it back; the page only learns whether one is saved */
+async function saveKey(k) {
+  const { data, error } = await sb.rpc("slab_key_save", { p_key: k }); if (error) throw error;
+  cache.settings ||= {}; if (data) cache.settings.cardhedge = { key: "saved" }; else delete cache.settings.cardhedge; tell("settings");
+}
+window.slabCH = async (path, body) => { const { data, error } = await sb.rpc("slab_ch", { p_path: path, p_body: body }); return error ? { status: 0, error: error.message } : data; };
 const collection = coll => ({
   doc: id => ({ set: d => setDoc(coll, id, d), delete: () => delDoc(coll, id), onSnapshot: (cb, err) => listen(coll, id, cb, err) }),
   onSnapshot: (cb, err) => listen(coll, null, cb, err)
@@ -227,6 +236,7 @@ async function importFile(file, step) {
     if (old && coll === "cards") {
       const keepOld = (old.updatedAt || 0) > (d.updatedAt || 0) || photosOf(old).length > photosOf(d).length;
       out = keepOld ? { ...old } : { ...d };
+      if (!out.ch && old.ch) out.ch = old.ch;
       out.guide = (d.guide?.updatedAt || 0) > (old.guide?.updatedAt || 0) ? d.guide : (old.guide ?? d.guide);
     } else if (old) return;
     jobs.push({ coll, id, out });

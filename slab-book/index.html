@@ -579,8 +579,14 @@ header.top nav.tabs{order:3}
 .prow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;color:var(--ink)}
 .prow small{color:var(--muted)}.prow .linkbtn{min-height:44px}
 .banner.viewing{justify-content:space-between}
-html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared .steps-wrap{display:none!important}
-.salelog{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared #refreshNew,html.shared #refreshAll,html.shared .steps-wrap{display:none!important}
+.salelog{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.mbox{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.mbox .now{color:var(--muted)}.mbox .linkbtn{min-height:36px}
+.mopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mopt{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;padding:9px;white-space:normal;font-weight:500;line-height:1.35}
+.mopt img{width:100%;aspect-ratio:5/7;object-fit:contain;background:var(--sunk);border-radius:6px}
+.mopt b{font-weight:650}.mopt small{color:var(--muted)}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
 </style>
 </head>
@@ -653,8 +659,8 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       <h2>Collection</h2>
       <div class="row">
         <label hidden class="chk small" title="When on, opening Slab Book in the Claude desktop app checks any price older than a day. eBay opens in Claude's browser while it runs."><input type="checkbox" id="autoUpd"> Auto-update on open</label>
-        <button hidden id="refreshNew" title="Price the cards you've added that haven't been checked yet">Update new cards <span class="cnt" id="newCnt"></span></button>
-        <button hidden id="refreshAll" class="gold" title="Pull the latest sold prices for every card">Update all cards</button>
+        <button id="refreshNew" title="Price the cards you've added that haven't been checked yet">Update new cards <span class="cnt" id="newCnt"></span></button>
+        <button id="refreshAll" class="gold" title="Pull the latest sold prices for every card">Update all cards</button>
         <a class="btn primary" href="#add">+ Add card</a>
       </div>
     </div>
@@ -778,8 +784,8 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       </div>
       <div style="display:flex;flex-direction:column;gap:18px">
         <div class="list"><div class="lhead"><h3>Grading companies</h3></div><div id="graderRows"></div></div>
-        <div class="list" id="srcPanel" hidden><div class="lhead"><h3>Price data sources</h3></div>
-          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="list" id="srcPanel"><div class="lhead"><h3>Price data sources</h3></div>
+          <div hidden style="padding:12px 14px;flex-direction:column;gap:10px">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">The Card API</b><span class="muted" style="font-size:12px" id="tcaState">Not connected</span></div>
             <p style="margin:0;font-size:13px" class="muted">Sold prices from eBay, Goldin and other auction houses. Each price update saves new sales to your cards' history.</p>
             <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="tcaKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste The Card API key" aria-label="The Card API key" style="flex:1;min-width:0"><button class="primary" id="tcaSave" type="button">Save</button></div>
@@ -788,10 +794,10 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
           </div>
           <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">Card Hedge</b><span class="muted" style="font-size:12px" id="chState">Not connected</span></div>
-            <p style="margin:0;font-size:13px" class="muted">Years of sold prices from eBay, Fanatics, Heritage, Goldin and more. Checked first on every price update once a key is saved.</p>
+            <p style="margin:0;font-size:13px" class="muted">Sold prices from eBay, Fanatics, Heritage, Goldin and more. Used only when you tap Update.</p>
             <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="chKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Card Hedge API key" aria-label="Card Hedge API key" style="flex:1;min-width:0"><button class="primary" id="chSave" type="button">Save</button></div>
             <div class="row" style="gap:8px"><button id="chClear" type="button" hidden>Remove key</button></div>
-            <span class="muted" style="font-size:12px">Stored privately in your Slab Book; only your account can read it, and it's only ever sent to Card Hedge.</span>
+            <span class="muted" style="font-size:12px">Kept hidden in your database. Nobody can read it back, not even this page, and it's only ever sent to Card Hedge.</span>
           </div></div>
         <div class="banner" style="margin:0"><span>Colors start from each club's published palette; tweak any swatch. Logos are stored privately in your Slab Book. PNGs with transparent backgrounds look best.</span></div>
       </div>
@@ -838,7 +844,8 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
-<script src="backend.js?v=2"></script>
+<script src="backend.js?v=3"></script>
+<script src="prices.js?v=1"></script>
 <script>
 (() => {
 "use strict";
@@ -1330,7 +1337,8 @@ const autoOn = () => false; /* prices only update when you tap a button */
 try { localStorage.removeItem("slabbook.auto"); } catch {}
 function priceLine(c){ const mv = marketValue(c); return c.status === "Sold" ? "Sold " + money(num(c.soldprice)) : (mv == null && num(c.ask) != null ? "Ask " + money(num(c.ask)) : money(mv)); }
 function gainOf(c){ const mv = marketValue(c); return mv != null ? mv - basis(c) : null; }
-function statusChips(c){
+function statusChips(c){ if (c.chOptions?.length && !c.shared) return `<span class="chip hot">Pick match</span>` + statusChips0(c); return statusChips0(c); }
+function statusChips0(c){
   const st = c.status || "In collection", f = freshness(c);
   return `${c.example?`<span class="chip example">Example</span>`:""}${isHot(c)?`<span class="chip hot">Trending up</span>`:""}${st!=="In collection"?`<span class="chip ${st.replace(/ /g,"-")}">${esc(st)}${st==="Listed"&&num(c.ask)!=null?" · "+money(num(c.ask)):""}</span>`:""}${c.status!=="Sold"?`<span class="chip" title="Prices updated ${ago(c.comps?.updatedAt)}"><span class="dot ${f}"></span>${f==="fresh"?"Fresh":f==="aging"?"Aging":"Stale"}</span>`:""}`;
 }
@@ -1490,18 +1498,18 @@ function openSheet(id){
     <details class="sec" open><summary><span>Market report</span><span class="sumv"><span class="chip upd" id="cardUpd" hidden><span class="spin sm" aria-hidden="true"></span>Updating…</span>${mv != null ? money(mv) : ""}</span></summary><div class="cardback">
       <div class="row" style="justify-content:space-between;align-items:flex-end">
         <div><span class="eyebrow">Most recent sale</span><div class="big">${st ? money(st.last) : "—"}</div><span style="font-size:12.5px">${st ? esc(st.lastDate) + " · " + trendTxt : "No sales recorded yet"}</span></div>
-        <div style="text-align:right"><span class="eyebrow">Updated</span><div style="font-size:13px"><span class="dot ${freshness(c)}"></span> ${ago(priceTime(c))}</div><span style="font-size:11px" class="muted">${esc((c.guide?.updatedAt || 0) > (c.comps?.updatedAt || 0) ? "SportsCardsPro" : (c.comps?.source || ""))}</span></div>
+        <div style="text-align:right"><span class="eyebrow">Updated</span><div style="font-size:13px"><span class="dot ${freshness(c)}"></span> ${ago(priceTime(c))}</div><span style="font-size:11px" class="muted">${esc((c.guide?.updatedAt || 0) > (c.comps?.updatedAt || 0) ? (c.guide?.source || "SportsCardsPro") : (c.comps?.source || ""))}</span></div>
       </div>
       <div class="kv">
         <div><span class="eyebrow">Median</span><b>${st ? money(st.median) : "—"}</b></div>
         <div><span class="eyebrow">Range</span><b>${st ? money(st.low) + "–" + money(st.high).slice(1) : "—"}</b></div>
         <div><span class="eyebrow">You're ${mv!=null && mv-b<0 ? "down" : "up"}</span><b style="color:var(${mv!=null&&mv-b<0?"--down":"--up"})">${mv!=null && b ? money(Math.abs(mv-b)) : "—"}</b></div>
       </div>
-      ${c.guide ? `<div class="guidebox"><div><span class="eyebrow">Price guide · ${esc(gradeKey(c) === "Ungraded" ? "raw" : gradeKey(c).includes(" ") ? gradeKey(c) : "grade " + gradeKey(c))}</span><b>${money(num(c.guide.value))}</b></div><div class="muted" style="font-size:12px;text-align:right">${c.guide.url ? `<a href="${esc(c.guide.url)}" target="_blank" rel="noopener">SportsCardsPro</a>` : "SportsCardsPro"} · ${ago(c.guide.updatedAt)}${c.guide.lastError ? `<div style="color:var(--down)">${esc(c.guide.lastError)}</div>` : ""}</div></div>` : ""}
+      ${c.guide?.lastError && canEdit ? `<div class="status">${esc(c.guide.lastError)}</div>` : ""}${num(c.guide?.value) != null ? `<div class="guidebox"><div><span class="eyebrow">Price guide · ${esc(gradeKey(c) === "Ungraded" ? "raw" : gradeKey(c).includes(" ") ? gradeKey(c) : "grade " + gradeKey(c))}</span><b>${money(num(c.guide.value))}</b></div><div class="muted" style="font-size:12px;text-align:right">${c.guide.url ? `<a href="${esc(c.guide.url)}" target="_blank" rel="noopener">SportsCardsPro</a>` : "SportsCardsPro"} · ${ago(c.guide.updatedAt)}${c.guide.lastError ? `<div style="color:var(--down)">${esc(c.guide.lastError)}</div>` : ""}</div></div>` : ""}
       <div class="trendbox" id="trendBox" data-g="${esc(gradeKey(c))}" data-r="all">${trendChart(c, gradeKey(c), "all")}</div>
       ${!compStats(c) && c.guide?.reference?.history?.length ? `<div class="trendbox" id="refBox" data-g="${esc(gradeKey(c))}" data-r="all"><div class="refnote"><b>Reference only:</b> ${esc(c.guide.reference.label || "Your exact parallel isn't tracked, so this shows the base version of the same card.")} ${c.guide.reference.url ? `<a href="${esc(c.guide.reference.url)}" target="_blank" rel="noopener">Source</a>` : ""}</div>${trendChart(refCard(c), gradeKey(c), "all")}</div>` : ""}
       ${err}
-      ${canEdit ? `<div class="salelog"><label class="f">Sold for ($)<input id="ms_price" inputmode="decimal"></label><label class="f">Date<input id="ms_date" type="date"></label><button id="ms_add">Add a sale</button><input id="ms_title" hidden></div>` : ""}
+      ${canEdit ? `<div class="row"><button class="primary" id="pullComps">Update price</button></div>${matchBox(c)}<div class="salelog"><label class="f">Sold for ($)<input id="ms_price" inputmode="decimal"></label><label class="f">Date<input id="ms_date" type="date"></label><button id="ms_add">Add a sale</button><input id="ms_title" hidden></div>` : ""}
       <div class="status" id="compStatus"></div>
     </div></details>
     ${!c.grader ? `<details class="sec"><summary><span>PSA grade outlook</span></summary>${psaPanel(c)}</details>` : ""}
@@ -1683,7 +1691,7 @@ function lastCloudUpdate(){ return cards.reduce((a,c) => Math.max(a, c.guide?.up
 function statusState(){
   const st = priceStatus; if (!st) return {kind:"idle"};
   const now = Date.now();
-  if (st.state === "running" && now - (st.heartbeatAt || st.startedAt || 0) < 15*60*1000) return {kind:"running", st};
+  if (st.state === "running" && now - (st.heartbeatAt || st.startedAt || 0) < 90*1000) return {kind:"running", st};
   if (st.state === "queued" && now - (st.requestedAt || 0) < 10*60*1000) return {kind:"queued", st};
   if (st.state === "queued" || st.state === "running") return {kind:"stuck", st};
   if (st.state === "error") return {kind:"error", st};
@@ -1709,7 +1717,7 @@ function renderPriceStatus(){
     const total = num(st.total) || 0, done = num(st.done) || 0, pct = total ? Math.round(done/total*100) : 0;
     html = row(`<span class="spin" aria-hidden="true"></span>`, `Checking prices · ${done} of ${total || "?"}`, `${st.current ? esc(st.current) + " · " : ""}${elapsed(now - (st.startedAt || st.requestedAt || now))}`) + `<div class="ps-bar">${done ? `<i style="width:${pct}%"></i>` : `<i class="indet"></i>`}</div>`;
   } else if (kind === "stuck") {
-    html = row(`<span class="ps-dot warn"></span>`, "Last check didn't finish", "Tap Update all cards to try again", nextTxt);
+    html = row(`<span class="ps-dot warn"></span>`, "Last check didn't finish", "Tap Update all cards to finish", nextTxt);
   } else if (kind === "error") {
     html = row(`<span class="ps-dot bad"></span>`, "Couldn't start the check", esc(st.message || "Try again in a moment"), nextTxt);
   } else if (kind === "done") {
@@ -1727,26 +1735,47 @@ function renderPriceStatus(){
 }
 function updateSheetStatus(){ const b = $("#cardUpd"); if (!b || !openId) return; const on = isUpdating(openId); b.hidden = !on; }
 async function setStatus(obj){ priceStatus = obj; renderPriceStatus(); if (statusRef) { try { await statusRef.set(obj); } catch {} } }
-async function cloudRefresh(ids, kind){
-  if (!cards.length) { toast("Add a card first"); return; }
-  if (!mcp) { toast("Price updates need Slab Book open in the Claude app"); showConnBanner(true); return; }
-  const busyKind = statusState().kind; if (busyKind === "queued" || busyKind === "running") { toast("Already updating. Watch the status bar above your cards."); return; }
-  const active = cards.filter(c => c.status !== "Sold");
-  await setStatus({state:"queued", requestedAt: Date.now(), ids: ids && ids.length ? ids : null, total: ids && ids.length ? ids.length : active.length, done: 0, doneIds: [], mode: ids && ids.length === 1 ? "card" : "all"});
-  if (openId) updateSheetStatus();
-  try {
-    const text = ids && ids.length ? "Refresh only these card ids, even if they were updated recently: " + ids.join(", ") : "Refresh every card that is not Sold, even if it was updated recently.";
-    await mcp.callTool("Claude Code Remote", "fire_trigger", {trigger_id: PRICE_TASK, text});
-    cloudDiag = "";
-    toast(ids && ids.length === 1 ? "Updating this card. Progress shows above your cards." : "Price update started. Progress shows above your cards.");
-  } catch (e) {
-    cloudDiag = "fire-error:" + (e?.code || "unknown");
-    const code = e?.code;
-    const msg = code === "not_in_manifest" || code === "approval_required" ? "Allow Slab Book to start your price task, then try again." : code === "server_not_connected" || code === "needs_reauth" ? "Reconnect Claude Code Remote in claude.ai Settings → Connectors." : "Couldn't start the update. Try again in a moment.";
-    await setStatus({state:"error", message: msg, requestedAt: Date.now()});
-    toast(msg); showConnBanner(true);
+const saveQuiet = c => colRef.doc(c.id).set(c); /* prices don't count as an edit */
+let pricing = false;
+async function cloudRefresh(ids){
+  if (pricing) { toast("Already updating. Watch the status bar above your cards."); return; }
+  if (!chOn) { toast("Save your Card Hedge key first, under Price data sources."); if (openId) closeSheet(); location.hash = "#logos"; setTimeout(() => $("#srcPanel").scrollIntoView({block:"center"}), 60); return; }
+  const list = (ids && ids.length ? cards.filter(c => ids.includes(c.id)) : cards.filter(c => c.status !== "Sold")).filter(c => !c.example).map(c => c.id);
+  if (!list.length) { toast("Add a card first"); return; }
+  pricing = true; const t0 = Date.now(), base = {startedAt: t0, requestedAt: t0, ids: ids && ids.length ? list : null, total: list.length}, doneIds = [], failed = [], pick = []; let updated = 0, halt = "";
+  for (const id of list) {
+    const live = cards.find(c => c.id === id); if (!live) continue;
+    await setStatus({...base, state:"running", heartbeatAt: Date.now(), done: doneIds.length, doneIds: [...doneIds], current: live.player || ""}); if (openId) updateSheetStatus();
+    const c = JSON.parse(JSON.stringify(live)); for (const k of Object.keys(c)) if (k.startsWith("_")) delete c[k];
+    try {
+      const res = await window.slabPrices.price(c); await saveQuiet(c);
+      if (res === "ok") updated++; else (res === "pick" ? pick : failed).push(c.player || "Card");
+    } catch (e) { if (e?.stop) { halt = e.message; break; } failed.push(live.player || "Card"); }
+    doneIds.push(id);
   }
+  pricing = false;
+  await setStatus(halt && !doneIds.length ? {...base, state:"error", message: halt} : {...base, state:"done", finishedAt: Date.now(), done: doneIds.length, doneIds, updated, failed: [...failed, ...pick]});
+  render(); if (openId) openSheet(openId);
+  toast(halt || (pick.length ? pick.length + (pick.length === 1 ? " card needs" : " cards need") + " you to pick the match. Look for Pick match." : updated ? "Prices updated" : "No recent sales found"));
 }
+function matchBox(c){
+  if (c.ch?.id) return `<div class="mbox"><span class="now">Priced as: ${esc(c.ch.name)} · ${esc(c.ch.variant)}${c.ch.number ? " · #" + esc(c.ch.number) : ""} <button type="button" class="linkbtn" data-ch="reset">Wrong card?</button></span></div>`;
+  if (!c.chOptions?.length) return "";
+  return `<div class="mbox"><b>Which one is yours?</b><div class="mopts">${c.chOptions.map((m, i) => `<button type="button" class="mopt" data-ch="${i}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}</small></button>`).join("")}</div><button type="button" class="linkbtn" data-ch="none" style="align-self:flex-start">None of these</button></div>`;
+}
+$("#sheet").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ch]"); if (!b || pricing) return;
+  const c = cards.find(x => x.id === openId); if (!c) return; const v = b.dataset.ch;
+  try {
+    if (v === "none") { delete c.chOptions; c.guide = {...(c.guide || {}), lastError: "No match on Card Hedge"}; await saveQuiet(c); openSheet(c.id); return; }
+    if (v === "reset") {
+      const old = c.ch; delete c.ch; const h = (c.guide?.history || []).filter(s => s.via !== "cardhedge"); c.guide = {...(c.guide || {}), history: h, sales: h.slice(0, 12)};
+      c.chOptions = [old]; await saveQuiet(c); toast("Removed. Finding other matches…");
+      const o = await window.slabPrices._test.find({...c, cert: ""}); c.chOptions = (o.options || [o.match]).filter(Boolean); await saveQuiet(c); openSheet(c.id); return;
+    }
+    c.ch = {...c.chOptions[+v], by: "you"}; delete c.chOptions; await saveQuiet(c); cloudRefresh([c.id]);
+  } catch (x) { toast(x?.stop ? x.message : "Couldn't save. Try again."); }
+});
 let cloudDiag = "", prefsRef = null, tcaRef = null, tcaOn = false;
 function renderTca(){ const st = $("#tcaState"); if (!st) return; st.textContent = tcaOn ? "Key saved ✓" : "Not connected"; st.style.color = tcaOn ? "var(--up)" : ""; $("#tcaKey").placeholder = tcaOn ? "Key saved (paste a new one to replace)" : "Paste The Card API key"; $("#tcaClear").hidden = !tcaOn; }
 $("#tcaSave").onclick = async () => {
