@@ -699,7 +699,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
   <section id="view-add" hidden>
     <div class="row" style="justify-content:space-between;margin-bottom:16px">
       <h2 id="addTitle">Add a card</h2>
-      <span class="muted">Add photos of the front and back, fill in the details and save.</span>
+      <span class="muted">Snap the front and back. Claude reads the card and fills the sheet; you check it and save.</span>
     </div>
     <div class="add">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
@@ -708,10 +708,10 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
           <label class="drop" id="dropBack"><span>Back<br>photo</span><input type="file" accept="image/*" id="fileBack" aria-label="Back photo"></label>
           <label class="drop" id="dropDisplay"><span>Collection<br>image<br><small>optional</small></span><input type="file" accept="image/*" id="fileDisplay" aria-label="Collection image"></label>
         </div>
-        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty to use your front photo; tap Adjust crop to straighten it.</span>
+        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty and Claude crops and straightens your front photo to just the card.</span>
         <button type="button" id="adjustCrop" hidden>Adjust crop</button>
         <div class="status" id="photoStatus"></div>
-        <button hidden class="primary" id="identify" type="button">Add details</button>
+        <button class="primary" id="identify" type="button">Add details</button>
         <div class="status" id="idStatus"></div>
         <span class="eyebrow">Live preview</span>
         <div class="preview-wrap case mini" id="preview"></div>
@@ -784,6 +784,14 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       </div>
       <div style="display:flex;flex-direction:column;gap:18px">
         <div class="list"><div class="lhead"><h3>Grading companies</h3></div><div id="graderRows"></div></div>
+        <div class="list" id="aiPanel"><div class="lhead"><h3>Card reading</h3></div>
+          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">Claude API</b><span class="muted" style="font-size:12px" id="aiState">Not connected</span></div>
+            <p style="margin:0;font-size:13px" class="muted">Fills in a card's details from its photos when you tap Add details. Claude charges a few cents a card to your API account.</p>
+            <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Claude API key (sk-ant-…)" aria-label="Claude API key" style="flex:1;min-width:0"><button class="primary" id="aiSave" type="button">Save</button></div>
+            <div class="row" style="gap:8px"><button id="aiClear" type="button" hidden>Remove key</button></div>
+            <span class="muted" style="font-size:12px">Kept hidden in your database. Nobody can read it back, not even this page, and it's only ever sent to Claude.</span>
+          </div></div>
         <div class="list" id="srcPanel"><div class="lhead"><h3>Price data sources</h3></div>
           <div hidden style="padding:12px 14px;flex-direction:column;gap:10px">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">The Card API</b><span class="muted" style="font-size:12px" id="tcaState">Not connected</span></div>
@@ -844,8 +852,8 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
-<script src="backend.js?v=3"></script>
-<script src="prices.js?v=1"></script>
+<script src="backend.js?v=4"></script>
+<script src="prices.js?v=2"></script>
 <script>
 (() => {
 "use strict";
@@ -1794,6 +1802,15 @@ $("#chSave").onclick = async () => {
   try { await chRef.set({key: v, updatedAt: Date.now()}); $("#chKey").value = ""; toast("Card Hedge key saved"); } catch { toast("Couldn't save the key. Try again."); }
 };
 $("#chClear").onclick = async () => { if (!chRef) return; try { await chRef.delete(); toast("Key removed"); } catch { toast("Couldn't remove it. Try again."); } };
+let aiRef = null, aiOn = false;
+function renderAi(){ $("#aiState").textContent = aiOn ? "Key saved ✓" : "Not connected"; $("#aiState").style.color = aiOn ? "var(--up)" : ""; $("#aiKey").placeholder = aiOn ? "Key saved (paste a new one to replace)" : "Paste Claude API key (sk-ant-…)"; $("#aiClear").hidden = !aiOn; }
+$("#aiSave").onclick = async () => {
+  const v = $("#aiKey").value.trim();
+  if (!/^sk-ant-[\w-]{20,}$/.test(v)) { toast("That doesn't look like a Claude API key. It starts with sk-ant-."); return; }
+  if (!aiRef) { toast("Still loading. Try again in a moment."); return; }
+  try { await aiRef.set({key: v}); $("#aiKey").value = ""; toast("Claude API key saved"); } catch { toast("Couldn't save the key. Try again."); }
+};
+$("#aiClear").onclick = async () => { if (!aiRef) return; try { await aiRef.delete(); toast("Key removed"); } catch { toast("Couldn't remove it. Try again."); } };
 const unpricedIds = () => cards.filter(c => !c.example && c.status !== "Sold" && !c.guide?.updatedAt && !c.guide?.lastTry && !c.comps?.updatedAt && !c.comps?.lastTry).map(c => c.id);
 function syncNewBtn(busy){ const b = $("#refreshNew"); if (!b) return; const n = unpricedIds().length; $("#newCnt").textContent = n ? n : ""; b.disabled = !!busy || !n; b.title = n ? "Price the " + n + " card" + (n === 1 ? "" : "s") + " you've added that haven't been checked yet" : "Every card has been checked"; }
 function syncAutoPx(){ syncNewBtn(); }
@@ -1999,7 +2016,10 @@ Reply with only JSON:
     st.innerHTML = `<span class="ai">Filled in by Claude.</span>${cropped ? " Front photo cropped and straightened for the collection screen; tap Adjust crop to fine-tune." : ""} Check each field before saving.${r.confidence_notes ? " " + esc(r.confidence_notes) : ""}`;
   } catch (e) {
     st.classList.add("err");
-    st.textContent = e?.code === "not_granted" ? "Card reading needs your OK for Claude. You can still fill in the details by hand."
+    st.textContent = e?.code === "no_key" ? "Save your Claude API key first: Teams & graders, then Card reading. You can still fill in the details by hand."
+      : e?.code === "bad_key" ? "Claude didn't accept your API key. Paste a current one under Teams & graders."
+      : e?.code === "no_credit" ? "Your Claude API account is out of credit. Add some at platform.claude.com, then try again."
+      : e?.code === "not_granted" ? "Card reading needs your OK for Claude. You can still fill in the details by hand."
       : e?.code === "image_rejected" ? "Claude couldn't open that photo. Try a different one."
       : e?.code === "rate_limited" ? "Claude is busy for you right now. Try again in a few minutes."
       : e?.code === "invalid_json" ? "Claude's answer came back garbled. Try again."
@@ -2147,6 +2167,8 @@ route(); render(); showConnBanner(); renderPriceStatus();
         chRef = book.collection("settings").doc("cardhedge");
         chRef.onSnapshot(snap => { chOn = !!(snap.exists && snap.data()?.key); renderCh(); }, () => {});
         
+        aiRef = book.collection("settings").doc("claude");
+        aiRef.onSnapshot(snap => { aiOn = !!(snap.exists && snap.data()?.key); renderAi(); }, () => {});
         statusRef.onSnapshot(snap => { const was = JSON.stringify([priceStatus?.state, priceStatus?.current]); priceStatus = snap.exists ? snap.data() : null; renderPriceStatus(); if (openId) updateSheetStatus(); if (was !== JSON.stringify([priceStatus?.state, priceStatus?.current])) render(); }, () => {});
         const local = {cards: lsGet(LS.cards, []), teams: lsGet(LS.teams, {}), graders: lsGet(LS.graders, {})};
         for (const kind of ["teams","graders"]) {

@@ -44,7 +44,7 @@ async function load(coll) {
   } else ({ data: rows, error } = await sb.from("slab_docs").select("id,data").eq("owner", me.id).eq("coll", coll).order("id"));
   if (error) throw error;
   const o = Object.fromEntries(rows.map(r => [r.id, r.data]));
-  if (coll === "settings") { delete o.cardhedge; const k = await sb.rpc("slab_key_on"); if (k.data) o.cardhedge = { key: "saved" }; }
+  if (coll === "settings") { delete o.cardhedge; const k = await sb.rpc("slab_key_on"); if (k.data) o.cardhedge = { key: "saved" }; delete o.claude; const a = await sb.rpc("slab_ai_on"); if (a.data) o.claude = { key: "saved" }; }
   await signPhotos(Object.values(o).flatMap(photosOf));
   return o;
 }
@@ -67,7 +67,7 @@ function listen(coll, id, cb, onErr) {
 function guard(coll) { if (view === "shared" && coll === "cards") throw Object.assign(new Error("view only"), { code: "read_only" }); }
 async function setDoc(coll, id, data) {
   guard(coll); data = JSON.parse(JSON.stringify(data));
-  if (coll === "settings" && id === "cardhedge") { await saveKey(data.key); return; }
+  if (coll === "settings" && KEYS[id]) { await saveKey(id, data.key); return; }
   const { error } = await sb.from("slab_docs").upsert({ owner: me.id, coll, id, data, updated_at: new Date().toISOString() });
   if (error) throw error;
   const old = cache[coll]?.[id], keep = new Set(photosOf(data));
@@ -76,17 +76,44 @@ async function setDoc(coll, id, data) {
 }
 async function delDoc(coll, id) {
   guard(coll);
-  if (coll === "settings" && id === "cardhedge") { await saveKey(null); return; }
+  if (coll === "settings" && KEYS[id]) { await saveKey(id, null); return; }
   const { error } = await sb.from("slab_docs").delete().eq("owner", me.id).eq("coll", coll).eq("id", id);
   if (error) throw error;
   const old = cache[coll]?.[id]; if (cache[coll]) delete cache[coll][id]; tell(coll); await dropPhotos(photosOf(old));
 }
-/* The Card Hedge key goes straight to the database, which never gives it back; the page only learns whether one is saved */
-async function saveKey(k) {
-  const { data, error } = await sb.rpc("slab_key_save", { p_key: k }); if (error) throw error;
-  cache.settings ||= {}; if (data) cache.settings.cardhedge = { key: "saved" }; else delete cache.settings.cardhedge; tell("settings");
+/* Keys go straight to the database, which never gives them back; the page only learns whether one is saved */
+const KEYS = { cardhedge: "slab_key_save", claude: "slab_ai_save" };
+async function saveKey(id, k) {
+  const { data, error } = await sb.rpc(KEYS[id], { p_key: k }); if (error) throw error;
+  cache.settings ||= {}; if (data) cache.settings[id] = { key: "saved" }; else delete cache.settings[id]; tell("settings");
 }
 window.slabCH = async (path, body) => { const { data, error } = await sb.rpc("slab_ch", { p_path: path, p_body: body }); return error ? { status: 0, error: error.message } : data; };
+/* Reads a card from its photos with the signed-in person's own Claude API key */
+async function photo64(blob) {
+  const i = await createImageBitmap(blob), k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement("canvas");
+  c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .88).split(",")[1];
+}
+const sample = {
+  limits: async () => ({ images: true }),
+  json: async (prompt, { images = [] } = {}) => {
+    const fail = (code, m) => { throw Object.assign(new Error(m || code), { code }); };
+    const { data: job, error } = await sb.rpc("slab_ai_read", { p_prompt: prompt, p_images: await Promise.all(images.slice(0, 2).map(photo64)) });
+    if (error) fail(/day limit/.test(error.message) ? "rate_limited" : "failed", error.message);
+    if (job == null) fail("no_key");
+    for (const t0 = Date.now(); Date.now() - t0 < 110000;) {
+      await new Promise(r => setTimeout(r, 1500));
+      const { data: r, error: e } = await sb.rpc("slab_ai_result", { p_id: job });
+      if (e || !r) continue;
+      if (r.status === 200) { const m = /\{[\s\S]*\}/.exec(r.text || ""); try { return JSON.parse(m[0]); } catch { fail("invalid_json"); } }
+      if (r.status === 401 || r.status === 403) fail("bad_key");
+      if (/credit balance|billing/i.test(r.error || "")) fail("no_credit");
+      if (r.status === 429 || r.status === 529) fail("rate_limited");
+      fail(/image/i.test(r.error || "") ? "image_rejected" : "failed", r.error);
+    }
+    fail("failed");
+  }
+};
 const collection = coll => ({
   doc: id => ({ set: d => setDoc(coll, id, d), delete: () => delDoc(coll, id), onSnapshot: (cb, err) => listen(coll, id, cb, err) }),
   onSnapshot: (cb, err) => listen(coll, null, cb, err)
@@ -110,7 +137,8 @@ addEventListener("focus", lookAgain); document.addEventListener("visibilitychang
 window.claude = { use: name => signedIn.then(() => ({
   db: { doc: () => ({ collection }) },
   user: { id: async () => me.id, isOwner: async () => role === "owner" },
-  assets: { upload: b => upload(b) }
+  assets: { upload: b => upload(b) },
+  sample
 })[name] || null) };
 
 /* ---------- Sign-in screen ---------- */
