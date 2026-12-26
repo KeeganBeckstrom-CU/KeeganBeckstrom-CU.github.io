@@ -77,6 +77,9 @@ window.MF_APPS = [
   { id:"basepaths-next", group:"Work in progress", wip:"Test build", name:"Basepaths", sub:"Try new Basepaths changes before families see them", icon:"basepaths.png",
     url:"bigdawgz-dugout-next/", repo:"bigdawgz-dugout-next",
     about:"The Basepaths test copy. New changes land here first, running on sample data, before they go to the real app." },
+  { id:"slab-book", group:"Work in progress", wip:"Almost ready", name:"Slab Book", sub:"Sports card collection · invite only", icon:"slab-book.png",
+    url:"slab-book/", repo:"KeeganBeckstrom-CU.github.io", path:"slab-book",
+    about:"A sports card collection in slabs and toploaders: photos, details, sold prices and a should-I-grade-it calculator. Private: you need an invite from Keegan to sign in." },
   { id:"survivor", group:"Work in progress", wip:"New", name:"Survivor Path Planner", sub:"Sleeper survivor pool picks · saves on this phone", icon:"survivor.png",
     url:"fantasy-hub/survivor/", repo:"fantasy-hub", path:"survivor",
     about:"Plan survivor pool picks week by week. Picks save on the phone you use." }
