@@ -60,7 +60,7 @@ window.MF_APPS = [
     about:"Weekly NFL group picks: everyone votes and the group builds the parlay." },
 
   { id:"card-desk", group:"Sports Cards", name:"Card Desk", sub:"Underpriced cards on eBay · passcode", icon:"card-desk.png",
-    url:"https://card-desk.pages.dev/?new=1",
+    url:"https://card-desk.pages.dev/",
     about:"Finds eBay card auctions and Buy It Now listings priced under what the card really sells for, across every MLB, NBA and NFL team. Swipe through deals one at a time, check the recent sales and save the good ones. Private: it opens with a passcode." },
   { id:"slab-book", group:"Sports Cards", name:"Slab Book", sub:"Sports card collection · invite only", icon:"slab-book.png",
     url:"slab-book/", repo:"KeeganBeckstrom-CU.github.io", path:"slab-book",
