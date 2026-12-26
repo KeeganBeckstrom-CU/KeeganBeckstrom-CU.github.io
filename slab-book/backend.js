@@ -94,6 +94,17 @@ async function photo64(blob) {
   c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", .88).split(",")[1];
 }
+/* One photo lookup at Card Hedge → {status, body} */
+window.slabCHPhoto = async (path, blob) => {
+  const { data: job, error } = await sb.rpc("slab_ch_photo", { p_path: path, p_image: await photo64(blob) });
+  if (error || job == null) return { status: 0, error: error?.message || "no key" };
+  for (const t0 = Date.now(); Date.now() - t0 < 65000;) {
+    await new Promise(r => setTimeout(r, 1200));
+    const { data: r, error: e } = await sb.rpc("slab_ch_answer", { p_id: job });
+    if (!e && r) return r;
+  }
+  return { status: 0, error: "slow" };
+};
 const sample = {
   limits: async () => ({ images: true }),
   json: async (prompt, { images = [] } = {}) => {

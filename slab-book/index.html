@@ -699,7 +699,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
   <section id="view-add" hidden>
     <div class="row" style="justify-content:space-between;margin-bottom:16px">
       <h2 id="addTitle">Add a card</h2>
-      <span class="muted">Snap the front and back. Claude reads the card and fills the sheet; you check it and save.</span>
+      <span class="muted">Snap the front and back, tap Add details, check it and save.</span>
     </div>
     <div class="add">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
@@ -708,11 +708,12 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
           <label class="drop" id="dropBack"><span>Back<br>photo</span><input type="file" accept="image/*" id="fileBack" aria-label="Back photo"></label>
           <label class="drop" id="dropDisplay"><span>Collection<br>image<br><small>optional</small></span><input type="file" accept="image/*" id="fileDisplay" aria-label="Collection image"></label>
         </div>
-        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty and Claude crops and straightens your front photo to just the card.</span>
+        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty to use your front photo; tap Adjust crop to trim it to just the card.</span>
         <button type="button" id="adjustCrop" hidden>Adjust crop</button>
         <div class="status" id="photoStatus"></div>
         <button class="primary" id="identify" type="button">Add details</button>
         <div class="status" id="idStatus"></div>
+        <div class="mbox" id="idPick" hidden></div>
         <span class="eyebrow">Live preview</span>
         <div class="preview-wrap case mini" id="preview"></div>
       </div>
@@ -784,10 +785,10 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       </div>
       <div style="display:flex;flex-direction:column;gap:18px">
         <div class="list"><div class="lhead"><h3>Grading companies</h3></div><div id="graderRows"></div></div>
-        <div class="list" id="aiPanel"><div class="lhead"><h3>Card reading</h3></div>
+        <div class="list" id="aiPanel"><div class="lhead"><h3>Card reading (optional)</h3></div>
           <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">Claude API</b><span class="muted" style="font-size:12px" id="aiState">Not connected</span></div>
-            <p style="margin:0;font-size:13px" class="muted">Fills in a card's details from its photos when you tap Add details. Claude charges a few cents a card to your API account.</p>
+            <p style="margin:0;font-size:13px" class="muted">You don't need this. Add details uses Card Hedge; with a Claude key saved, Claude reads the cards Card Hedge can't recognize, for a few cents each.</p>
             <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Claude API key (sk-ant-…)" aria-label="Claude API key" style="flex:1;min-width:0"><button class="primary" id="aiSave" type="button">Save</button></div>
             <div class="row" style="gap:8px"><button id="aiClear" type="button" hidden>Remove key</button></div>
             <span class="muted" style="font-size:12px">Kept hidden in your database. Nobody can read it back, not even this page, and it's only ever sent to Claude.</span>
@@ -802,7 +803,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
           </div>
           <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-family:var(--display)">Card Hedge</b><span class="muted" style="font-size:12px" id="chState">Not connected</span></div>
-            <p style="margin:0;font-size:13px" class="muted">Sold prices from eBay, Fanatics, Heritage, Goldin and more. Used only when you tap Update.</p>
+            <p style="margin:0;font-size:13px" class="muted">Names your cards from their photos, and finds sold prices from eBay, Fanatics, Heritage, Goldin and more. Used only when you tap Add details or Update.</p>
             <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="chKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Card Hedge API key" aria-label="Card Hedge API key" style="flex:1;min-width:0"><button class="primary" id="chSave" type="button">Save</button></div>
             <div class="row" style="gap:8px"><button id="chClear" type="button" hidden>Remove key</button></div>
             <span class="muted" style="font-size:12px">Kept hidden in your database. Nobody can read it back, not even this page, and it's only ever sent to Card Hedge.</span>
@@ -852,8 +853,8 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
-<script src="backend.js?v=4"></script>
-<script src="prices.js?v=2"></script>
+<script src="backend.js?v=5"></script>
+<script src="prices.js?v=3"></script>
 <script>
 (() => {
 "use strict";
@@ -1954,6 +1955,7 @@ function loadForm(c){
   for (const side of ["front","back","display"]) setDrop(side, c ? imgSrc(c, side) : "");
   for (const s of ["#idStatus","#saveStatus","#photoStatus"]) { $(s).textContent = ""; $(s).classList.remove("err"); }
   lastCorners = null; syncCropBtn();
+  try { pendingCh = null; idCards = []; idCert = null; chPicks(false); } catch {}
   updatePreview();
 }
 const DROP = {front:"#dropFront", back:"#dropBack", display:"#dropDisplay"}, FILE = {front:"#fileFront", back:"#fileBack", display:"#fileDisplay"};
@@ -1985,11 +1987,51 @@ document.addEventListener("paste", e => {
 $("#cardForm").addEventListener("input", updatePreview);
 $("#c_team").addEventListener("change", () => { const t = teamInfo($("#c_team").value); if (t) { $("#c_team").value = t.name; if (!$("#c_sport").value && t.sport && SPORTS.includes(t.sport)) $("#c_sport").value = t.sport; } updatePreview(); });
 
+/* Card Hedge names the card and fills the sheet; saving keeps the match, so prices use that exact card */
+let pendingCh = null, idCards = [], idCert = null;
+const setF = (k, v) => { const el = $("#c_" + k); if (el) el.value = v; };
+function chFill(m, by){
+  const f = window.slabPrices.fields(m);
+  for (const k of ["player", "year", "brand", "set", "number", "insert", "parallel"]) setF(k, f[k] || "");
+  const sp = SPORTS.find(s => s.toLowerCase() === String(f.category).toLowerCase()); if (sp) setF("sport", sp);
+  $("#c_rookie").checked = !!f.rookie;
+  if (!f.auto) setF("auto", "None"); else if ($("#c_auto").value === "None") setF("auto", "On-card");
+  if (idCert) { const g = String(idCert.grader || "").toUpperCase(); setF("grader", ["PSA","BGS","SGC","CGC","TAG"].includes(g) ? g : "Other"); setF("grade", idCert.grade || ""); setF("cert", idCert.cert || ""); }
+  const same = cards.find(c => !c.example && c.team && c.player && c.player.toLowerCase() === String(f.player).toLowerCase()); if (!$("#c_team").value && same) setF("team", same.team);
+  pendingCh = {...m, by}; updatePreview();
+  const left = [!$("#c_team").value ? "team" : "", "serial number if it has one", f.auto ? "on-card or sticker auto" : ""].filter(Boolean).join(", ");
+  $("#idStatus").innerHTML = `<span class="ai">Filled in from Card Hedge.</span> ${esc(m.name)} · ${esc(m.variant)}. Check it against your card, then add: ${esc(left)}.`;
+}
+function chPicks(open){
+  const box = $("#idPick"); box.hidden = !idCards.length; if (!idCards.length) { box.innerHTML = ""; return; }
+  box.innerHTML = open ? `<b>Which one is yours?</b><div class="mopts">${idCards.map((m, i) => `<button type="button" class="mopt" data-pick="${i}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}</small></button>`).join("")}</div>` : `<button type="button" class="linkbtn" data-pick="more" style="align-self:flex-start">Not your card? See other matches</button>`;
+}
+$("#idPick").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; if (b.dataset.pick === "more") return chPicks(true); chFill(idCards[+b.dataset.pick], "you"); chPicks(false); });
+["player","year","set","number","parallel"].forEach(k => $("#c_" + k).addEventListener("input", () => { pendingCh = null; }));
+async function chIdentify(){
+  const st = $("#idStatus"), btn = $("#identify"); st.classList.remove("err"); btn.disabled = true; idCards = []; idCert = null; pendingCh = null; chPicks(false);
+  try {
+    if (!photos.front) {
+      st.textContent = "Searching Card Hedge…"; const r = await window.slabPrices.find(formCard());
+      if (r.match) { idCards = []; chFill(r.match, "exact"); return true; }
+      idCards = r.options; if (!idCards.length) { st.textContent = "Card Hedge doesn't list a card like that. Check the player and number, or fill in the rest by hand."; return true; }
+      st.textContent = "Tap the one that matches your card."; chPicks(true); return true;
+    }
+    st.textContent = "Looking it up on Card Hedge… usually 10–30 seconds.";
+    const r = await window.slabPrices.identify(photos.front.blob); idCards = r.options; idCert = r.cert;
+    if (r.card) { chFill(r.card, r.cert ? "cert" : "photo"); chPicks(false); if (!r.sure) $("#idStatus").innerHTML += " <b>Card Hedge isn't certain about this one.</b>"; return true; }
+    if (idCards.length) { st.textContent = "Close, but not certain. Tap the one that matches your card."; chPicks(true); return true; }
+    if (aiOn) return false;
+    st.textContent = "Card Hedge couldn't recognize it. Try a straight photo with no glare, or clear the photo, type the player and card number, and tap Add details again."; return true;
+  } catch (e) { st.classList.add("err"); st.textContent = e?.message || "Couldn't look it up. Try again in a minute."; return true; }
+  finally { btn.disabled = false; }
+}
 $("#identify").onclick = async () => {
   const st = $("#idStatus"); st.classList.remove("err");
   const imgs = [photos.front, photos.back].filter(Boolean).map(p => p.blob);
-  if (!imgs.length) { st.textContent = "Add at least a front photo first."; return; }
+  if (!imgs.length) { if (chOn && $("#c_player").value.trim() && await chIdentify()) return; st.textContent = "Add a front photo first, or type the player and card number."; return; }
   if (!sample || !imgOK) { st.classList.add("err"); st.textContent = "Card reading isn't available in this view. Fill in the details by hand."; return; }
+  if (chOn && await chIdentify()) return;
   const btn = $("#identify"); btn.disabled = true; st.textContent = "Reading the card… usually 20–60 seconds.";
   try {
     const r = await sample.json(
@@ -2016,7 +2058,7 @@ Reply with only JSON:
     st.innerHTML = `<span class="ai">Filled in by Claude.</span>${cropped ? " Front photo cropped and straightened for the collection screen; tap Adjust crop to fine-tune." : ""} Check each field before saving.${r.confidence_notes ? " " + esc(r.confidence_notes) : ""}`;
   } catch (e) {
     st.classList.add("err");
-    st.textContent = e?.code === "no_key" ? "Save your Claude API key first: Teams & graders, then Card reading. You can still fill in the details by hand."
+    st.textContent = e?.code === "no_key" ? "Save your Card Hedge key first: Teams & graders, then Price data sources. You can still fill in the details by hand."
       : e?.code === "bad_key" ? "Claude didn't accept your API key. Paste a current one under Teams & graders."
       : e?.code === "no_credit" ? "Your Claude API account is out of credit. Add some at platform.claude.com, then try again."
       : e?.code === "not_granted" ? "Card reading needs your OK for Claude. You can still fill in the details by hand."
@@ -2035,6 +2077,8 @@ $("#cardForm").addEventListener("submit", async e => {
   for (const k of F) { const v = $("#c_" + k)?.value?.trim() ?? ""; c[k] = ["cost","fees","ask","soldprice"].includes(k) ? num(v) : v; }
   c.rookie = $("#c_rookie").checked; c.licensed = $("#c_licensed").checked;
   if (pendingLabel) c.slabLabel = pendingLabel;
+  if (pendingCh) { c.ch = pendingCh; delete c.chOptions; }
+  else if (prev && ["player","year","set","number","parallel","cert"].some(k => String(prev[k] ?? "") !== String(c[k] ?? ""))) { delete c.ch; delete c.chOptions; }
   const t = teamInfo(c.team); if (t) { c.team = t.name; if (!c.sport && SPORTS.includes(t.sport)) c.sport = t.sport; }
   if (!c.player && !c.set) { ss.classList.add("err"); ss.textContent = "Add at least a player or set name."; return; }
   btn.disabled = true; ss.textContent = "Saving…";

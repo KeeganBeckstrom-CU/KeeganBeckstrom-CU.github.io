@@ -43,7 +43,7 @@ function sameSet(c, m) {
 }
 const sure = (c, m) => samePlayer(c, m) && sameNumber(c, m) && sameYear(c, m) && sameSet(c, m) && variant(c.parallel) === variant(m.variant) && isAuto(c) === AUTO.test(about(m));
 const closeness = (c, m) => 4 * sameNumber(c, m) + 2 * sameYear(c, m) + 2 * (variant(c.parallel) === variant(m.variant)) + sameSet(c, m) + (isAuto(c) === AUTO.test(about(m)));
-const slim = m => ({ id: m.card_id, name: String(m.description || [m.set, m.player].filter(Boolean).join(" ")).slice(0, 140), variant: m.variant || "Base", number: m.number || "", set: m.set || "", img: /^https:\/\//.test(m.image || "") ? m.image : "" });
+const slim = m => ({ id: m.card_id, player: m.player || "", category: m.category || "", rookie: !!m.rookie, subset: m.subset || "", auto: AUTO.test(about(m)), name: String(m.description || [m.set, m.player].filter(Boolean).join(" ")).slice(0, 140), variant: m.variant || "Base", number: m.number || "", set: m.set || "", img: /^https:\/\//.test(m.image || "") ? m.image : "" });
 
 /* → {match} when there is no doubt, {options} when a person should choose */
 async function find(c) {
@@ -104,5 +104,30 @@ async function price(c) {
   g.updatedAt = Date.now(); if (!mine) g.lastError = "Card Hedge has no recent sales of this exact version";
   c.guide = g; return mine ? "ok" : "none";
 }
-return { price, _test: { find, keep, sure, merge } };
+/* Names a card from its front photo: a slab by its label, a raw card by its picture.
+   → {card, cert, sure, options}; card is null when Card Hedge isn't confident */
+async function identify(front) {
+  const [slab, raw] = await Promise.all([window.slabCHPhoto("details-by-cert-ocr", front), window.slabCHPhoto("image-match", front)]);
+  for (const r of [slab, raw]) {
+    if (r.error === "no key") throw stop("Save your Card Hedge key first: Teams & graders, then Price data sources.", "no_key");
+    if (r.status === 401) throw stop("Card Hedge didn't accept your key. Paste a current one under Teams & graders.", "bad_key");
+  }
+  const b = raw.status === 200 ? raw.body || {} : {}, options = (b.candidates || []).filter(m => m?.card_id).map(slim), cert = slab.status === 200 && slab.body?.cert_info?.cert ? slab.body.cert_info : null;
+  if (cert && slab.body.card?.card_id) return { card: slim(slab.body.card), cert, sure: slab.body.card_source !== "card_match" || +slab.body.match_confidence >= .9, options };
+  const best = b.best_match?.card_id ? b.best_match : null;
+  if (!best && !options.length && !cert) {
+    if (slab.status === 429 || raw.status === 429) throw stop("Card Hedge's daily limit is used up. It resets at 7 PM Detroit time. You can still fill in the details by hand.", "limit");
+    if (!raw.status || raw.status >= 500) throw new Error("Card Hedge didn't answer. Try again in a minute.");
+  }
+  const ok = best && +best.confidence >= .8;
+  return { card: ok ? slim(best) : null, cert, sure: ok && +best.confidence >= .9, options: best && !options.some(o => o.id === best.card_id) ? [slim(best), ...options] : options };
+}
+/* Card Hedge's set name, e.g. "2023-24 Panini Prizm Basketball" → year, brand and set the way Slab Book files them */
+function fields(m) {
+  const s = String(m.set || ""), year = (s.match(/\b(?:19|20)\d\d(?:-\d\d)?\b/) || [""])[0];
+  const set = s.replace(year, " ").replace(/\b(baseball|basketball|football|hockey|soccer|wnba)\b/gi, " ").replace(/\s+/g, " ").trim();
+  const brand = (set.match(/\b(Topps|Bowman|Panini|Upper Deck|Donruss|Leaf|Fleer|Score|Onit|O-Pee-Chee)\b/i) || [""])[0];
+  return { player: m.player, year, brand, set, number: m.number, insert: m.subset, parallel: m.variant || "Base", rookie: m.rookie, auto: m.auto, category: m.category };
+}
+return { price, find, identify, fields, slim, _test: { find, keep, sure, merge } };
 })();
