@@ -232,7 +232,9 @@ async function openAccount() {
     ${role === "owner" ? `<section><h4>People who can see your cards</h4><div id="aPeople" class="muted">Loading…</div>
       <form id="aInvite" class="row"><input id="aName" placeholder="Friend's name" aria-label="Friend's name" maxlength="60" required><button class="primary">Make invite link</button></form><div id="aLink"></div>
       <p class="muted small">Friends see your cards, photos and sold prices. They never see what you paid, sale details, or notes.</p></section>` : ""}
-    <section><h4>Bring cards over from Claude</h4><p class="muted small">In the Claude version, open Teams &amp; graders and tap Save a copy. Then pick that file here. Doing it again adds new cards and newer prices without doubling anything.</p>
+    <section><h4>Backup</h4><p class="muted small">Saves one file with your cards, photos, prices, matches and logos. API keys are left out. It includes what you paid, so keep it to yourself.</p>
+      <p class="small" id="aLast"></p><div class="row"><button type="button" class="primary" id="aBack">Make a backup</button><button type="button" id="aSave" hidden>Save the file</button></div><div class="status" id="aBMsg" role="status"></div></section>
+    <section><h4>Restore or bring cards over</h4><p class="muted small">Pick a backup file, or a copy saved from the Claude version (Teams &amp; graders, Save a copy). Missing cards come back and newer prices are added. Newer edits here are kept, and nothing is doubled.</p>
       <label class="btn">Choose file<input type="file" id="aFile" accept=".json,application/json" hidden></label><div class="status" id="aMsg" role="status"></div></section>
     <section><button type="button" id="aOut">Sign out</button></section>`;
   d.showModal();
@@ -240,6 +242,7 @@ async function openAccount() {
   $("#aFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; const m = $("#aMsg"); m.className = "status"; e.target.disabled = true;
     try { m.textContent = "Reading the file…"; m.textContent = await importFile(f, t => m.textContent = t); } catch (x) { m.className = "status err"; m.textContent = x?.friendly || "Stopped partway. Nothing is lost: pick the same file again to finish."; }
     e.target.disabled = false; e.target.value = ""; };
+  backupPanel();
   if (role !== "owner") return;
   const people = async () => {
     const { data, error } = await sb.rpc("slab_people"), box = $("#aPeople"); if (!box) return;
@@ -261,7 +264,53 @@ async function openAccount() {
   };
 }
 
-/* ---------- Import a copy saved from the Claude version ---------- */
+/* ---------- Backup: the same file format the importer reads ---------- */
+async function ownDocs(coll) {
+  const { data, error } = await sb.from("slab_docs").select("id,data").eq("owner", me.id).eq("coll", coll); if (error) throw error;
+  return data;
+}
+async function makeBackup(step) {
+  const [cards, teams, graders] = await Promise.all(["cards", "teams", "graders"].map(ownDocs)), name = id => "b" + id.split("/").pop().replace(/\W/g, ""), ids = {};
+  const pack = d => { const o = { ...d }; for (const k of PHOTO_KEYS) if (o[k]) { ids[name(o[k])] = o[k]; o[k] = name(o[k]); } return o; };
+  const out = { app: "slab-book", v: 1, savedAt: Date.now(), cards: cards.map(r => ({ ...pack(r.data), id: r.id })), teams: Object.fromEntries(teams.map(r => [r.id, pack(r.data)])), graders: Object.fromEntries(graders.map(r => [r.id, pack(r.data)])) };
+  const todo = Object.keys(ids), total = todo.length, parts = [JSON.stringify(out).slice(0, -1) + ',"photos":{']; let n = 0, missed = 0, first = true;
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let k; (k = todo.shift());) {
+    let url = "";
+    for (let i = 0; i < 2 && !url; i++) { const { data } = await sb.storage.from(BUCKET).download(ids[k]); if (data) url = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(data); }); }
+    if (url) { parts.push((first ? "" : ",") + JSON.stringify(k) + ":" + JSON.stringify(url)); first = false; } else missed++;
+    step(`Gathering photos… ${++n} of ${total}`);
+  } }));
+  parts.push("}}");
+  return { file: new File(parts, `slab-book-backup-${new Date().toLocaleDateString("sv")}.json`, { type: "application/json" }), cards: cards.length, photos: total - missed, missed };
+}
+async function backupPanel() {
+  const last = async () => {
+    const { data } = await sb.from("slab_docs").select("id,data").eq("owner", me.id).eq("coll", "settings").eq("id", "backup"), at = data?.[0]?.data?.at, el = $("#aLast"); if (!el) return;
+    const n = at ? (await ownDocs("cards")).filter(r => (r.data.updatedAt || 0) > at).length : 0;
+    el.textContent = at ? `Last backup: ${new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}. ${n ? n + (n === 1 ? " card" : " cards") + " added or edited since." : "No cards changed since."}` : "No backup made yet.";
+  };
+  last().catch(() => {});
+  let b = null; const go = $("#aBack"), sv = $("#aSave"), msg = $("#aBMsg"), phone = matchMedia("(pointer:coarse)").matches;
+  const done = async () => { msg.textContent = "Backup saved" + (b.missed ? `, but ${b.missed} photo${b.missed === 1 ? "" : "s"} couldn't be read. Try again later.` : "."); await setDoc("settings", "backup", { at: b.at }).catch(() => {}); last().catch(() => {}); };
+  const save = async () => {
+    if (phone && navigator.canShare?.({ files: [b.file] })) { try { await navigator.share({ files: [b.file] }); } catch (e) { if (e?.name === "AbortError") return; link(); } } else link();
+    done();
+  };
+  const link = () => { const a = document.createElement("a"), u = URL.createObjectURL(b.file); a.href = u; a.download = b.file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  sv.onclick = save;
+  go.onclick = async () => {
+    go.disabled = true; sv.hidden = true; msg.className = "status"; msg.textContent = "Getting ready…"; const at = Date.now();
+    try {
+      b = { ...await makeBackup(t => msg.textContent = t), at };
+      if (!b.cards) { msg.textContent = "There are no cards of your own to back up yet."; return; }
+      msg.textContent = `Ready: ${b.cards} card${b.cards === 1 ? "" : "s"} and ${b.photos} photos, ${Math.max(1, Math.round(b.file.size / 1048576))} MB.`; sv.hidden = false;
+      if (phone) msg.textContent += " Tap Save the file, then Save to Files."; else await save();
+    } catch { msg.className = "status err"; msg.textContent = "Couldn't make the backup. Check your connection and try again."; }
+    finally { go.disabled = false; }
+  };
+}
+
+/* ---------- Import a backup, or a copy saved from the Claude version ---------- */
 async function importFile(file, step) {
   let f; try { f = JSON.parse(await file.text()); } catch { throw { friendly: "That file isn't a Slab Book copy." }; }
   if (f?.app !== "slab-book" || !Array.isArray(f.cards)) throw { friendly: "That file isn't a Slab Book copy." };
@@ -273,7 +322,7 @@ async function importFile(file, step) {
   const plan = (coll, id, d) => {
     const old = mine[coll][id]; let out = d;
     if (old && coll === "cards") {
-      const keepOld = (old.updatedAt || 0) > (d.updatedAt || 0) || photosOf(old).length > photosOf(d).length;
+      const a = old.updatedAt || 0, z = d.updatedAt || 0, p = photosOf(old).length, q = photosOf(d).length, keepOld = a > z || p > q || (a === z && p >= q);
       out = keepOld ? { ...old } : { ...d };
       if (!out.ch && old.ch) out.ch = old.ch;
       out.guide = (d.guide?.updatedAt || 0) > (old.guide?.updatedAt || 0) ? d.guide : (old.guide ?? d.guide);
