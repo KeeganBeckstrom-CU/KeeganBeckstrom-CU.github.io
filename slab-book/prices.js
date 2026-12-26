@@ -21,7 +21,7 @@ async function call(path, body) {
   for (let i = 0; ; i++) {
     const r = await window.slabCH(path, body), s = r?.status;
     if (s === 200) return r.body || {};
-    if (s === 404) return {};
+    if (s === 404 || s === 400 || s === 422) return {};
     if (r?.error === "no key") throw stop("Save your Card Hedge key first: Teams & graders, then Price data sources.", "no_key");
     if (s === 401 || s === 403) throw stop("Card Hedge didn't accept your key. Paste a current one under Teams & graders.", "bad_key");
     if (s === 429) { const w = +r.retry || 15; if (w > 120 || i >= 3) throw stop("Card Hedge's daily limit is used up. It resets at 7 PM Detroit time.", "limit"); await wait(w * 1000); continue; }
@@ -46,18 +46,18 @@ const closeness = (c, m) => 4 * sameNumber(c, m) + 2 * sameYear(c, m) + 2 * (var
 const slim = m => ({ id: m.card_id, player: m.player || "", category: m.category || "", rookie: !!m.rookie, subset: m.subset || "", auto: AUTO.test(about(m)), name: String(m.description || [m.set, m.player].filter(Boolean).join(" ")).slice(0, 140), variant: m.variant || "Base", number: m.number || "", set: m.set || "", img: /^https:\/\//.test(m.image || "") ? m.image : "" });
 
 /* → {match} when there is no doubt, {options} when a person should choose */
-async function find(c) {
-  if (/^(PSA|BGS|SGC|CGC)$/.test(c.grader || "") && /^\d{5,}$/.test(String(c.cert || "").trim())) {
+async function find(c, choose) {
+  if (!choose && /^(PSA|BGS|SGC|CGC)$/.test(c.grader || "") && /^\d{5,}$/.test(String(c.cert || "").trim())) {
     const r = (await call("details-by-certs", { certs: [String(c.cert).trim()], grader: c.grader })).results?.[0], m = r?.card;
     if (m?.card_id && samePlayer(c, m) && (sameNumber(c, m) || (r.card_source === "gemrate_id" && !nmb(c.number)))) return { match: { ...slim(m), by: "cert" } };
   }
   const seen = {}, setw = flat(noPar(c.set)).split(" ").filter(w => !/^(baseball|basketball|football|hockey|soccer)$/.test(w)).join(" ");
   for (const q of [`${c.player} ${setw} ${c.number || ""}`, `${c.player} ${c.number || ""}`]) {
     for (const m of (await call("card-search", { search: q.replace(/\s+/g, " ").trim(), page: 1, page_size: 50 })).cards || []) if (m.card_id && samePlayer(c, m)) seen[m.card_id] = m;
-    if (Object.values(seen).some(m => sure(c, m))) break;
+    if (!choose && Object.values(seen).some(m => sure(c, m))) break;
   }
   const all = Object.values(seen), hit = all.filter(m => sure(c, m));
-  if (hit.length === 1) return { match: { ...slim(hit[0]), by: "exact" } };
+  if (hit.length === 1 && !choose) return { match: { ...slim(hit[0]), by: "exact" } };
   const near = all.filter(m => sameNumber(c, m));
   return { options: (near.length ? near : all).sort((a, b) => closeness(c, b) - closeness(c, a)).slice(0, 12).map(slim) };
 }
@@ -89,6 +89,7 @@ function merge(old, fresh) {
 /* Prices one card in place. Returns "ok", "none" or "pick". */
 async function price(c) {
   const g = { ...(c.guide || {}), lastTry: Date.now(), lastError: "" };
+  if (!c.ch?.id && c.chNone) { g.lastError = "No match on Card Hedge"; c.guide = g; return "none"; }
   if (!c.ch?.id) {
     const f = await find(c);
     if (f.match) { c.ch = f.match; delete c.chOptions; }

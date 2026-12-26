@@ -587,6 +587,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 .mopt{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;padding:9px;white-space:normal;font-weight:500;line-height:1.35}
 .mopt img{width:100%;aspect-ratio:5/7;object-fit:contain;background:var(--sunk);border-radius:6px}
 .mopt b{font-weight:650}.mopt small{color:var(--muted)}
+@media (max-width:860px){input:not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:42px}}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
 </style>
 </head>
@@ -854,7 +855,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
 <script src="backend.js?v=5"></script>
-<script src="prices.js?v=3"></script>
+<script src="prices.js?v=4"></script>
 <script>
 (() => {
 "use strict";
@@ -1475,7 +1476,7 @@ function openSheet(id){
   const {t, g, style} = themeVars(c), st = compStats(c), mv = marketValue(c), b = basis(c);
   const fr = imgSrc(c,"front"), bk = imgSrc(c,"back"), canEdit = !c.example && !c.shared;
   const trendTxt = st?.trend == null ? "" : `<span style="color:var(${st.trend>=0?"--up":"--down"})">${st.trend>=0?"▲":"▼"} ${Math.abs(st.trend*100).toFixed(0)}% vs earlier</span>`;
-  const err = c.comps?.lastError && c.comps.lastTry && (!c.comps.updatedAt || c.comps.lastTry > c.comps.updatedAt) ? `<div class="status err">Last automatic try (${ago(c.comps.lastTry)}): ${esc(c.comps.lastError)}</div>` : "";
+  const err = false && c.comps?.lastError && c.comps.lastTry && (!c.comps.updatedAt || c.comps.lastTry > c.comps.updatedAt) ? `<div class="status err">Last automatic try (${ago(c.comps.lastTry)}): ${esc(c.comps.lastError)}</div>` : "";
   const line = [setText(c), c.number ? "#" + c.number : "", c.insert, c.parallel && c.parallel !== "Base" ? c.parallel : "", runLabel(c) ? "Numbered " + runLabel(c) + (String(c.serial).match(/^\s*(\d+)\s*\//) && runLabel(c) !== "1/1" ? " (yours is #" + String(c.serial).match(/^\s*(\d+)/)[1] + ")" : "") : "", c.rookie ? "RC" : ""].filter(Boolean).join(" · ");
   const mem = [c.auto && c.auto !== "None" ? c.auto + " auto" : "", c.relic && c.relic !== "None" ? c.relic : ""].filter(Boolean).join(", ") || "—";
   $("#sheet").innerHTML = `<div class="in" style="${style}">
@@ -1769,6 +1770,7 @@ async function cloudRefresh(ids){
 }
 function matchBox(c){
   if (c.ch?.id) return `<div class="mbox"><span class="now">Priced as: ${esc(c.ch.name)} · ${esc(c.ch.variant)}${c.ch.number ? " · #" + esc(c.ch.number) : ""} <button type="button" class="linkbtn" data-ch="reset">Wrong card?</button></span></div>`;
+  if (c.chNone) return `<div class="mbox"><span class="now">No Card Hedge match. <button type="button" class="linkbtn" data-ch="again">Look again</button></span></div>`;
   if (!c.chOptions?.length) return "";
   return `<div class="mbox"><b>Which one is yours?</b><div class="mopts">${c.chOptions.map((m, i) => `<button type="button" class="mopt" data-ch="${i}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}</small></button>`).join("")}</div><button type="button" class="linkbtn" data-ch="none" style="align-self:flex-start">None of these</button></div>`;
 }
@@ -1776,13 +1778,14 @@ $("#sheet").addEventListener("click", async e => {
   const b = e.target.closest("[data-ch]"); if (!b || pricing) return;
   const c = cards.find(x => x.id === openId); if (!c) return; const v = b.dataset.ch;
   try {
-    if (v === "none") { delete c.chOptions; c.guide = {...(c.guide || {}), lastError: "No match on Card Hedge"}; await saveQuiet(c); openSheet(c.id); return; }
+    if (v === "none") { delete c.chOptions; c.chNone = true; c.guide = {...(c.guide || {}), lastError: "No match on Card Hedge"}; await saveQuiet(c); openSheet(c.id); return; }
+    if (v === "again") { delete c.chNone; await saveQuiet(c); cloudRefresh([c.id]); return; }
     if (v === "reset") {
       const old = c.ch; delete c.ch; const h = (c.guide?.history || []).filter(s => s.via !== "cardhedge"); c.guide = {...(c.guide || {}), history: h, sales: h.slice(0, 12)};
-      c.chOptions = [old]; await saveQuiet(c); toast("Removed. Finding other matches…");
-      const o = await window.slabPrices._test.find({...c, cert: ""}); c.chOptions = (o.options || [o.match]).filter(Boolean); await saveQuiet(c); openSheet(c.id); return;
+      await saveQuiet(c); toast("Removed. Finding other matches…");
+      const o = await window.slabPrices.find(c, true); c.chOptions = o.options.filter(m => m.id !== old.id); if (!c.chOptions.length) { delete c.chOptions; c.chNone = true; toast("No other matches found"); } await saveQuiet(c); openSheet(c.id); return;
     }
-    c.ch = {...c.chOptions[+v], by: "you"}; delete c.chOptions; await saveQuiet(c); cloudRefresh([c.id]);
+    c.ch = {...c.chOptions[+v], by: "you"}; delete c.chOptions; delete c.chNone; await saveQuiet(c); cloudRefresh([c.id]);
   } catch (x) { toast(x?.stop ? x.message : "Couldn't save. Try again."); }
 });
 let cloudDiag = "", prefsRef = null, tcaRef = null, tcaOn = false;
@@ -2077,8 +2080,8 @@ $("#cardForm").addEventListener("submit", async e => {
   for (const k of F) { const v = $("#c_" + k)?.value?.trim() ?? ""; c[k] = ["cost","fees","ask","soldprice"].includes(k) ? num(v) : v; }
   c.rookie = $("#c_rookie").checked; c.licensed = $("#c_licensed").checked;
   if (pendingLabel) c.slabLabel = pendingLabel;
-  if (pendingCh) { c.ch = pendingCh; delete c.chOptions; }
-  else if (prev && ["player","year","set","number","parallel","cert"].some(k => String(prev[k] ?? "") !== String(c[k] ?? ""))) { delete c.ch; delete c.chOptions; }
+  if (pendingCh) { c.ch = pendingCh; delete c.chOptions; delete c.chNone; }
+  else if (prev && ["player","year","set","number","parallel","cert"].some(k => String(prev[k] ?? "") !== String(c[k] ?? ""))) { delete c.ch; delete c.chOptions; delete c.chNone; }
   const t = teamInfo(c.team); if (t) { c.team = t.name; if (!c.sport && SPORTS.includes(t.sport)) c.sport = t.sport; }
   if (!c.player && !c.set) { ss.classList.add("err"); ss.textContent = "Add at least a player or set name."; return; }
   btn.disabled = true; ss.textContent = "Saving…";
