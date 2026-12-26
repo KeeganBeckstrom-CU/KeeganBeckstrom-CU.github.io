@@ -62,6 +62,9 @@ window.MF_APPS = [
   { id:"card-desk", group:"Sports Cards", name:"Card Desk", sub:"Underpriced cards on eBay · passcode", icon:"card-desk.png",
     url:"https://card-desk.pages.dev/?new=1",
     about:"Finds eBay card auctions and Buy It Now listings priced under what the card really sells for, across every MLB, NBA and NFL team. Swipe through deals one at a time, check the recent sales and save the good ones. Private: it opens with a passcode." },
+  { id:"slab-book", group:"Sports Cards", name:"Slab Book", sub:"Sports card collection · invite only", icon:"slab-book.png",
+    url:"slab-book/", repo:"KeeganBeckstrom-CU.github.io", path:"slab-book",
+    about:"A sports card collection in slabs and toploaders: photos, details, sold prices and a should-I-grade-it calculator. Private: you need an invite from Keegan to sign in." },
 
   { id:"beer", group:"Work & Home", name:"Beer Stocking", sub:"Backstock & Truck Day", icon:"beer.png",
     url:"Beer-Stocking/", repo:"Beer-Stocking",
@@ -77,9 +80,6 @@ window.MF_APPS = [
   { id:"basepaths-next", group:"Work in progress", wip:"Test build", name:"Basepaths", sub:"Try new Basepaths changes before families see them", icon:"basepaths.png",
     url:"bigdawgz-dugout-next/", repo:"bigdawgz-dugout-next",
     about:"The Basepaths test copy. New changes land here first, running on sample data, before they go to the real app." },
-  { id:"slab-book", group:"Work in progress", wip:"Almost ready", name:"Slab Book", sub:"Sports card collection · invite only", icon:"slab-book.png",
-    url:"slab-book/", repo:"KeeganBeckstrom-CU.github.io", path:"slab-book",
-    about:"A sports card collection in slabs and toploaders: photos, details, sold prices and a should-I-grade-it calculator. Private: you need an invite from Keegan to sign in." },
   { id:"survivor", group:"Work in progress", wip:"New", name:"Survivor Path Planner", sub:"Sleeper survivor pool picks · saves on this phone", icon:"survivor.png",
     url:"fantasy-hub/survivor/", repo:"fantasy-hub", path:"survivor",
     about:"Plan survivor pool picks week by week. Picks save on the phone you use." }
