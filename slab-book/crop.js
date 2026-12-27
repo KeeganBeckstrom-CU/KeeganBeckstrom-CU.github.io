@@ -18,16 +18,18 @@ async function find(src, slab){
   const box = (x, y, h, r, asp) => { const w = h*asp, c = Math.cos(r), s = Math.sin(r); return [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([a, b]) => [x + a*c - b*s, y + a*s + b*c]); };
   /* a graded card: look for the holder and the card window inside it together, then hand back the card */
   const inner = (x, y, h, r, asp) => { const H1 = h*.672, d = h*(.5 - .082) - H1/2; return box(x - d*Math.sin(r), y + d*Math.cos(r), H1, r, .708); };
-  const big = (h, asp) => .16*Math.min(1, h*h*asp/(N*.55));
+  const big = (h, asp) => .16*Math.min(1, h*h*asp/(N*.7));
   const rate = (p, n) => slab ? .5*quad(box(...p), n) + .5*quad(inner(...p), n) + big(p[2], p[4]) : quad(box(...p), n) + big(p[2], p[4]);
   let top = [];
-  const turn = W > H*1.1 ? [0, Math.PI/2] : [0];
+  const turn = slab && W <= H*1.1 ? [0] : [0, Math.PI/2];
   for (const base of turn) for (const asp of slab ? [.59, .62] : [.7, .73]) for (let h = H*.34; h <= Math.max(H, W)*.99; h *= 1.055) for (let r = -.21; r <= .211; r += .035) { const w = h*asp, sx = (base ? h : w)/2, sy = (base ? w : h)/2; if (sx*2 > W*1.02 || sy*2 > H*1.02) continue;
     const st = Math.max(3, h*.03); for (let y = sy*.97; y <= H - sy*.97 + .1; y += st) for (let x = sx*.97; x <= W - sx*.97 + .1; x += st) { const p = [x, y, h, r + base, asp], s = rate(p, 14); if (top.length < 40 || s > top[top.length-1][0]) { top.push([s, ...p]); top.sort((a, b) => b[0] - a[0]); if (top.length > 40) top.pop(); } } }
   if (!top.length) return null; let best = null;
   for (const t of top) { let p = t.slice(1), s = rate(p, 40), d = [3, 3, 5, .02, .012]; for (let it = 0; it < 6; it++) { for (let j = 0; j < 5; j++) for (const m of [-1, -.5, .5, 1]) { const z = p.slice(); z[j] += d[j]*m; const v = rate(z, 40); if (v > s) { s = v; p = z; } } d = d.map(v => v*.65); } if (!best || s > best.s) best = {s, p}; }
   /* let each corner settle on its own, for photos taken at an angle */
   let q = (slab ? inner : box)(...best.p), s = quad(q, 48); for (const step of [3, 2, 1, .6]) for (let it = 0; it < 2; it++) for (let c = 0; c < 4; c++) for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) { const z = q.map(v => v.slice()); z[c][0] += a*step; z[c][1] += b*step; const v = quad(z, 48); if (v > s + .002) { s = v; q = z; } }
+  /* first corner is always the one nearest the photo's top left */
+  let f = 0; q.forEach((p, i) => { if (p[0] + p[1] < q[f][0] + q[f][1]) f = i; }); q = [0, 1, 2, 3].map(i => q[(f + i) % 4]);
   return {q: q.map(([x, y]) => [Math.max(0, Math.min(1, x/W)), Math.max(0, Math.min(1, y/H))]), score: s};
 }
 return { find };

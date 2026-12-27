@@ -335,8 +335,10 @@ label.sw small{color:var(--muted);font-weight:400}
 .cstage{position:relative;align-self:center;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;line-height:0}
 .cstage img{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:6px}
 .cstage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.handle{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;border:3px solid var(--focus);box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0;min-height:0;cursor:grab;touch-action:none}
-.handle:hover{background:#fff;border-color:var(--focus)}
+.handle{all:unset;position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;cursor:grab;touch-action:none;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}.handle::before{content:"";width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid #fff;box-shadow:0 0 0 2px var(--focus),0 2px 8px rgba(0,0,0,.6)}.handle:focus-visible::before{box-shadow:0 0 0 4px var(--focus),0 2px 8px rgba(0,0,0,.6)}
+.loupe{position:absolute;top:8px;width:112px;height:112px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.6);background-repeat:no-repeat;background-color:#000;pointer-events:none;z-index:2}.loupe[hidden]{display:none}.loupe::before,.loupe::after{content:"";position:absolute;background:var(--focus);left:50%;top:50%;transform:translate(-50%,-50%)}.loupe::before{width:28px;height:2px}.loupe::after{width:2px;height:28px}
+.cbox{overscroll-behavior:contain}.cbox .row button{min-height:46px}.cropper .cstage{margin:6px 0}
+#cropper.busy .handle,#cropper.busy #csvg{opacity:0}#cropper.busy img{opacity:.55}
 
 /* Add card */
 .add{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
@@ -590,7 +592,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 @media (max-width:860px){input:not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:42px}}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
 
-.edbig{width:100%;min-height:48px;font-size:15.5px}.fx{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:44px;overflow-wrap:anywhere;padding:4px 0;border-bottom:1px dashed var(--line)}.fx:hover{border-color:var(--focus)}.fx:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.row.two{flex-wrap:nowrap}.edbig{flex:1;min-height:48px;font-size:15.5px}.fx{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:44px;overflow-wrap:anywhere;padding:4px 0;border-bottom:1px dashed var(--line)}.fx:hover{border-color:var(--focus)}.fx:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
 /* market report */
 .rp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.rp-l{font-size:14px;color:var(--muted)}.rp-big{font:700 42px/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .mv{text-align:right;font:650 17px var(--display)}.mv small{display:block;font:400 12.5px var(--body);color:var(--muted)}
@@ -729,8 +731,8 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
           <label class="drop" id="dropBack"><span>Back<br>photo</span><input type="file" accept="image/*" id="fileBack" aria-label="Back photo"></label>
           <label class="drop" id="dropDisplay"><span>Collection<br>image<br><small>optional</small></span><input type="file" accept="image/*" id="fileDisplay" aria-label="Collection image"></label>
         </div>
-        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty to use your front photo; tap Adjust crop to trim it to just the card.</span>
-        <button type="button" id="adjustCrop" hidden>Adjust crop</button>
+        <span class="muted" style="font-size:12.5px">The collection screen shows the collection image. Leave it empty to use your front photo; tap Crop photo to trim it to just the card.</span>
+        <button type="button" id="adjustCrop" hidden>Crop photo</button>
         <div class="status" id="photoStatus"></div>
         <button class="primary" id="identify" type="button">Add details</button>
         <div class="status" id="idStatus"></div>
@@ -872,9 +874,9 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 </main>
 
 <div class="cropper" id="cropper" hidden role="dialog" aria-modal="true" aria-labelledby="cropTitle"><div class="cbox">
-  <div><h3 id="cropTitle">Adjust crop</h3><span class="muted" style="font-size:13px">Drag each dot onto a corner of the card. The image is straightened to fit.</span></div>
-  <div class="cstage" id="cstage"><img id="cimg" alt="Front photo"><svg id="csvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cpoly" fill="rgba(37,99,235,.14)" stroke="#2563EB" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
-  <div class="row"><button type="button" class="primary" id="cApply">Apply crop</button><button type="button" id="cReset">Reset</button><button type="button" id="cCancel">Cancel</button><span class="status" id="cStatus"></span></div>
+  <div><h3 id="cropTitle">Crop photo</h3><span class="muted" style="font-size:13px" id="cHint"></span></div>
+  <div class="cstage" id="cstage"><img id="cimg" alt="Front photo"><svg id="csvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="cpoly" fill="rgba(37,99,235,.14)" stroke="#4FD1C9" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="loupe" id="loupe" hidden></div></div>
+  <div class="row"><button type="button" class="primary" id="cApply">Apply crop</button><button type="button" id="cReset">Start over</button><button type="button" id="cCancel">Cancel</button><span class="status" id="cStatus"></span></div>
 </div></div>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" hidden aria-label="Card details"></aside>
@@ -884,6 +886,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 <script src="config.js?v=2"></script>
 <script src="backend.js?v=6"></script>
 <script src="prices.js?v=5"></script>
+<script src="crop.js?v=1"></script>
 <script>
 (() => {
 "use strict";
@@ -1534,7 +1537,7 @@ function openSheet(id){
       ${starBtn(c, true)}<button class="close gold" id="closeSheet">Close</button></div>
     <div class="pad">
     <div class="showcase">${displaySrc(c) ? `<button type="button" class="zoomimg main" data-zoom="${esc(displaySrc(c))}" aria-label="Zoom in on the card"><img src="${esc(displaySrc(c))}" alt="${esc(c.player || "Card")}"></button>` : `<div class="nophoto">No photo yet</div>`}${bk ? `<button type="button" class="zoomimg back" data-zoom="${esc(bk)}" aria-label="Zoom in on the back"><img src="${esc(bk)}" alt="Back of card"><span>Back</span></button>` : ""}</div>
-    ${canEdit ? `<button id="editCard" class="edbig">Edit details</button>` : ""}
+    ${canEdit ? `<div class="row two"><button id="editCard" class="edbig">Edit details</button>${imgSrc(c, "front") ? `<button id="cropCard" class="edbig">Crop photo</button>` : ""}</div>` : ""}
     <details class="sec"><summary><span>Card details</span><span class="sumv">${esc([c.year, c.number ? "#" + c.number : ""].filter(Boolean).join(" · "))}</span></summary><div class="cardback"><div class="facts">
       ${[["Player", c.player], ["Team", t?.name || c.team], ["Sport", c.sport], ["Year", c.year], ["Brand", c.brand], ["Set", c.set], ["Card #", c.number], ["Insert", c.insert], ["Parallel", c.parallel || "Base"],
          ["Numbered", runLabel(c) ? numLabel(c) + (copyNo(c) && printRun(c) !== "1" ? " (copy " + copyNo(c) + " of " + printRun(c) + ")" : "") : "No"], ["Rookie", c.rookie ? "Yes" : "No"], ["Auto / memorabilia", mem],
@@ -1620,6 +1623,7 @@ function openSheet(id){
   const FX = {Player:"player", Team:"team", Sport:"sport", Year:"year", Brand:"brand", Set:"set", "Card #":"number", Insert:"insert", Parallel:"parallel", Numbered:"serial", Rookie:"rookie", "Auto / memorabilia":"auto", Grade:"grader", "Cert #":"cert", License:"licensed", Centering:"center", Acquired:"date", Paid:"cost", "Grading fees":"fees"};
   const edit = k => { closeSheet(); loadForm(c); location.hash = "#add"; if (k) setTimeout(() => { const el = $("#c_" + k); if (!el) return; el.focus({preventScroll: true}); el.scrollIntoView({block: "center"}); }, 80); };
   $("#editCard").onclick = () => edit();
+  if ($("#cropCard")) $("#cropCard").onclick = () => openCropper(c);
   $("#sheet").querySelectorAll("[data-fx]").forEach(b => b.onclick = () => edit(FX[b.dataset.fx]));
   $("#delAsk").onclick = () => {
     $("#delBox").innerHTML = `<div class="confirm"><span>Delete this card and its sale history?</span><button class="danger" id="delYes">Delete</button><button id="delNo">Keep it</button></div>`;
@@ -1936,31 +1940,58 @@ function drawCrop(){
   $("#cpoly").setAttribute("points", cq.map(([x,y]) => `${x*100},${y*100}`).join(" "));
   $("#cstage").querySelectorAll(".handle").forEach((hd,i) => { hd.style.left = cq[i][0]*100 + "%"; hd.style.top = cq[i][1]*100 + "%"; });
 }
-function openCropper(){
-  const src = cropSource(); if (!src) return;
-  cTarget = src; cq = (lastCorners || defaultCorners()).map(p => p.slice());
-  const stage = $("#cstage"); stage.querySelectorAll(".handle").forEach(n => n.remove());
-  ["top-left","top-right","bottom-right","bottom-left"].forEach((nm,i) => {
-    const hd = document.createElement("button"); hd.type = "button"; hd.className = "handle"; hd.setAttribute("aria-label", "Move " + nm + " corner");
-    hd.addEventListener("pointerdown", ev => { ev.preventDefault(); hd.setPointerCapture(ev.pointerId); hd.style.cursor = "grabbing"; });
-    hd.addEventListener("pointermove", ev => { if (!hd.hasPointerCapture(ev.pointerId)) return; const r = $("#cimg").getBoundingClientRect(); cq[i] = [Math.min(1,Math.max(0,(ev.clientX - r.left)/r.width)), Math.min(1,Math.max(0,(ev.clientY - r.top)/r.height))]; drawCrop(); });
-    hd.addEventListener("pointerup", ev => { hd.releasePointerCapture(ev.pointerId); hd.style.cursor = ""; });
-    hd.addEventListener("keydown", ev => { const step = ev.shiftKey ? .02 : .004, mv = {ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[ev.key]; if (!mv) return; ev.preventDefault(); cq[i] = [Math.min(1,Math.max(0,cq[i][0]+mv[0])), Math.min(1,Math.max(0,cq[i][1]+mv[1]))]; drawCrop(); });
+let cCard = null, cStart = null, cRun = 0;
+function cropErr(m){ $("#cStatus").textContent = m || ""; }
+/* card given: cropping from the card page, which saves right away. Otherwise it's the photo on the form */
+async function openCropper(card){
+  cCard = card && card.id ? card : null;
+  const src = cCard ? imgSrc(cCard, "front") : cropSource(); if (!src) return;
+  const run = ++cRun, stage = $("#cstage"), box = $("#cropper"), lp = $("#loupe");
+  cTarget = src; cStart = null; cq = (cCard ? null : lastCorners)?.map(p => p.slice()) || null; const had = !!cq; if (!had) cq = defaultCorners();
+  stage.querySelectorAll(".handle").forEach(n => n.remove());
+  const at = (i, x, y) => { cq[i] = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))]; drawCrop(); };
+  ["top-left","top-right","bottom-right","bottom-left"].forEach((nm, i) => {
+    const hd = document.createElement("button"); hd.type = "button"; hd.className = "handle"; hd.setAttribute("aria-label", "Move " + nm + " corner"); let off = null;
+    const look = () => { const r = $("#cimg").getBoundingClientRect(), z = 2.6, [x, y] = cq[i]; lp.style.backgroundImage = `url("${$("#cimg").src}")`; lp.style.backgroundSize = `${r.width*z}px ${r.height*z}px`; lp.style.backgroundPosition = `${53 - x*r.width*z}px ${53 - y*r.height*z}px`; const right = x < .5; lp.style.left = right ? "auto" : "8px"; lp.style.right = right ? "8px" : "auto"; lp.hidden = false; };
+    const stop = () => { off = null; lp.hidden = true; hd.style.cursor = ""; };
+    hd.addEventListener("pointerdown", ev => { ev.preventDefault(); const r = $("#cimg").getBoundingClientRect(); off = [ev.clientX - r.left - cq[i][0]*r.width, ev.clientY - r.top - cq[i][1]*r.height]; try { hd.setPointerCapture(ev.pointerId); } catch {} hd.style.cursor = "grabbing"; look(); });
+    hd.addEventListener("pointermove", ev => { if (!off) return; ev.preventDefault(); const r = $("#cimg").getBoundingClientRect(); at(i, (ev.clientX - r.left - off[0])/r.width, (ev.clientY - r.top - off[1])/r.height); look(); });
+    hd.addEventListener("pointerup", stop); hd.addEventListener("pointercancel", stop); hd.addEventListener("lostpointercapture", stop);
+    hd.addEventListener("touchstart", ev => ev.preventDefault(), {passive: false});
+    hd.addEventListener("keydown", ev => { const step = ev.shiftKey ? .02 : .004, mv = {ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[ev.key]; if (!mv) return; ev.preventDefault(); at(i, cq[i][0] + mv[0], cq[i][1] + mv[1]); });
     stage.append(hd);
   });
-  $("#cStatus").textContent = ""; $("#cimg").src = src; drawCrop();
-  $("#cropper").hidden = false; stage.querySelector(".handle").focus();
+  const slab = !!(cCard ? cCard.grader : $("#c_grader")?.value);
+  $("#cHint").textContent = "Drag the dots to the corners of the card" + (slab ? " inside the slab" : "") + ". It gets straightened to fit.";
+  $("#cApply").textContent = cCard ? "Save crop" : "Apply crop"; $("#cApply").disabled = !had; $("#cimg").src = src; drawCrop(); lp.hidden = true;
+  box.classList.toggle("busy", !had); cropErr(had ? "" : "Finding the card…"); box.hidden = false;
+  if (!had) {
+    let f = null;
+    try { await loadImg(src); await new Promise(r => setTimeout(r, 60)); if (run !== cRun) return; f = await window.slabCrop.find(src, slab); } catch {}
+    if (run !== cRun) return;
+    if (f && f.score > .6) cq = f.q.map(p => p.slice());
+    box.classList.remove("busy"); $("#cApply").disabled = false; cropErr(f && f.score > .6 ? "" : "Couldn't spot the card. Drag the dots to its corners."); drawCrop();
+  }
+  cStart = cq.map(p => p.slice()); stage.querySelector(".handle").focus({preventScroll: true});
 }
-$("#adjustCrop").onclick = openCropper;
-$("#cCancel").onclick = () => { $("#cropper").hidden = true; $("#adjustCrop").focus(); };
-$("#cReset").onclick = () => { cq = (lastCorners || defaultCorners()).map(p => p.slice()); drawCrop(); };
+const shutCrop = () => { cRun++; $("#cropper").hidden = true; $("#cropper").classList.remove("busy"); $("#loupe").hidden = true; $("#cApply").disabled = false; };
+$("#adjustCrop").onclick = () => openCropper();
+$("#cCancel").onclick = () => { const c = cCard; shutCrop(); (c ? $("#cropCard") : $("#adjustCrop"))?.focus(); };
+$("#cReset").onclick = () => { if (!cStart) return; cq = cStart.map(p => p.slice()); drawCrop(); };
 $("#cApply").onclick = async () => {
-  const btn = $("#cApply"); btn.disabled = true; $("#cStatus").textContent = "Straightening…";
-  try { photos.display = await warp(cTarget, cq); photos.display.auto = false; lastCorners = cq.map(p => p.slice()); setDrop("display", photos.display.dataUrl, "Cropped"); updatePreview(); $("#cropper").hidden = true; toast("Crop applied. Save the card to keep it."); }
-  catch { $("#cStatus").textContent = "Couldn't crop this photo. Try re-uploading the front photo."; }
-  finally { btn.disabled = false; }
+  const btn = $("#cApply"), c = cCard, run = cRun; btn.disabled = true; cropErr("Cropping…"); await new Promise(r => setTimeout(r, 30));
+  let d; try { d = await warp(cTarget, cq); } catch { cropErr("Couldn't crop this photo. Try adding the front photo again."); btn.disabled = false; return; }
+  if (run !== cRun) return;
+  if (!c) { d.auto = false; photos.display = d; lastCorners = cq.map(p => p.slice()); setDrop("display", d.dataUrl, "Cropped"); updatePreview(); shutCrop(); toast("Cropped. Save the card to keep it."); return; }
+  cropErr("Saving…");
+  try {
+    const n = {...(findCard(c.id) || c)}, sm = await shrink(d.blob, assets ? 1400 : 520, "image/jpeg", .82);
+    if (assets) { const up = await assets.upload(sm.blob, {type: "image/jpeg"}); n.displayAsset = up.id; n._displayUrl = up.url; delete n.displayData; } else { n.displayData = sm.dataUrl; delete n.displayAsset; }
+    await persist(n); const i = cards.findIndex(x => x.id === n.id); if (i >= 0) cards[i] = n;
+    if (run === cRun) shutCrop(); render(); if (openId === n.id) openSheet(n.id); toast("Photo cropped and saved");
+  } catch { if (run === cRun) { cropErr("Couldn't save. Check your connection and try again."); btn.disabled = false; } }
 };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#cropper").hidden) $("#cropper").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#cropper").hidden) { e.stopImmediatePropagation(); shutCrop(); } }, true);
 /* Images: decoded with createImageBitmap or a data URL (no blob: URLs) */
 function readAsDataURL(blob){ return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(blob); }); }
 function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("decode")); if (/^https:/.test(src)) { i.crossOrigin = "anonymous"; src += (src.includes("?") ? "&" : "?") + "edit=1"; } i.src = src; }); }
