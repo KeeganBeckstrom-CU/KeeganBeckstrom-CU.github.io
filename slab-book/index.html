@@ -588,6 +588,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 .mopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .mopt{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;padding:9px;white-space:normal;font-weight:500;line-height:1.35}
 .mopt img{width:100%;aspect-ratio:5/7;object-fit:contain;background:var(--sunk);border-radius:6px}
+.mcell{display:flex;flex-direction:column;gap:2px;min-width:0}.mcell .mopt{flex:1;width:100%}.mcell a{font-size:12.5px;display:flex;align-items:center;min-height:40px;padding:0 9px}.nopic{width:100%;aspect-ratio:5/7;display:grid;place-items:center;background:var(--sunk);border-radius:6px;color:var(--muted);font-size:12.5px}.mine{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;background:var(--bg);padding:8px 0}.mine img{width:78px;aspect-ratio:5/7;object-fit:cover;border-radius:6px}
 .mopt b{font-weight:650}.mopt small{color:var(--muted)}
 @media (max-width:860px){input:not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:42px}}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
@@ -885,7 +886,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
 <script src="backend.js?v=6"></script>
-<script src="prices.js?v=5"></script>
+<script src="prices.js?v=6"></script>
 <script src="crop.js?v=1"></script>
 <script>
 (() => {
@@ -1378,7 +1379,7 @@ const autoOn = () => false; /* prices only update when you tap a button */
 try { localStorage.removeItem("slabbook.auto"); } catch {}
 function priceLine(c){ const mv = marketValue(c); return c.status === "Sold" ? "Sold " + money(num(c.soldprice)) : (mv == null && num(c.ask) != null ? "Ask " + money(num(c.ask)) : money(mv)); }
 function gainOf(c){ const mv = marketValue(c); return mv != null ? mv - basis(c) : null; }
-function statusChips(c){ if (c.chOptions?.length && !c.shared) return `<span class="chip hot">Pick match</span>` + statusChips0(c); return statusChips0(c); }
+function statusChips(c){ if (c.chOptions?.length && c.chV === 2 && !c.shared) return `<span class="chip hot">Pick match</span>` + statusChips0(c); return statusChips0(c); }
 function statusChips0(c){
   const st = c.status || "In collection", f = freshness(c);
   return `${c.example?`<span class="chip example">Example</span>`:""}${isHot(c)?`<span class="chip hot">Trending up</span>`:""}${st!=="In collection"?`<span class="chip ${st.replace(/ /g,"-")}">${esc(st)}${st==="Listed"&&num(c.ask)!=null?" · "+money(num(c.ask)):""}</span>`:""}${c.status!=="Sold"?`<span class="chip" title="Prices updated ${ago(c.comps?.updatedAt)}"><span class="dot ${f}"></span>${f==="fresh"?"Fresh":f==="aging"?"Aging":"Stale"}</span>`:""}`;
@@ -1810,11 +1811,15 @@ async function cloudRefresh(ids){
   render(); if (openId) openSheet(openId);
   toast(halt || (pick.length ? pick.length + (pick.length === 1 ? " card needs" : " cards need") + " you to pick the match. Look for Pick match." : updated ? "Prices updated" : "No recent sales found"));
 }
+const optTile = (m, attr) => `<div class="mcell"><button type="button" class="mopt" ${attr}>${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="nopic">No picture</span>`}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}${m.sold ? "<br>Photo from a past sale" : ""}</small></button>${m.img ? "" : `<a class="linkbtn" target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent([m.name, m.name.includes(m.variant) ? "" : m.variant, m.number].join(" ").trim())}">See it on eBay</a>`}</div>`;
 function matchBox(c){
   if (c.ch?.id) return `<div class="mbox"><span class="now">Priced as: ${esc(c.ch.name)} · ${esc(c.ch.variant)}${c.ch.number ? " · #" + esc(c.ch.number) : ""} <button type="button" class="linkbtn" data-ch="reset">Wrong card?</button></span></div>`;
   if (c.chNone) return `<div class="mbox"><span class="now">No Card Hedge match. <button type="button" class="linkbtn" data-ch="again">Look again</button></span></div>`;
-  if (!c.chOptions?.length) return "";
-  return `<div class="mbox"><b>Which one is yours?</b><div class="mopts">${c.chOptions.map((m, i) => `<button type="button" class="mopt" data-ch="${i}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}</small></button>`).join("")}</div><button type="button" class="linkbtn" data-ch="none" style="align-self:flex-start">None of these</button></div>`;
+  const old = c.chOptions?.length && c.chV !== 2;
+  if (old) return `<div class="mbox"><button type="button" data-ch="again">Find my card</button></div>`;
+  if (!c.chOptions?.length) return c.chOptions && c.guide?.lastError ? `<div class="mbox"><span class="now">Checked your details and photo. <button type="button" class="linkbtn" data-ch="browse">Show the versions it does have</button></span></div>` : "";
+  const me = displaySrc(c);
+  return `<div class="mbox"><b>Which one is yours?</b>${me ? `<div class="mine"><img src="${esc(me)}" alt="Your card"><span><b>Your card</b><br>${esc([c.parallel || "Base", c.number ? "#" + c.number : "", /^\d+\s*\/\s*\d+$/.test(c.serial || "") ? "numbered " + c.serial : ""].filter(Boolean).join(" · "))}</span></div>` : ""}<div class="mopts">${c.chOptions.map((m, i) => optTile(m, `data-ch="${i}"`)).join("")}</div><button type="button" class="linkbtn" data-ch="none" style="align-self:flex-start">None of these</button></div>`;
 }
 $("#sheet").addEventListener("click", async e => {
   const b = e.target.closest("[data-ch]"); if (!b || pricing) return;
@@ -1822,10 +1827,11 @@ $("#sheet").addEventListener("click", async e => {
   try {
     if (v === "none") { delete c.chOptions; c.chNone = true; c.guide = {...(c.guide || {}), lastError: "No match on Card Hedge"}; await saveQuiet(c); openSheet(c.id); return; }
     if (v === "again") { delete c.chNone; await saveQuiet(c); cloudRefresh([c.id]); return; }
+    if (v === "browse") { b.disabled = true; b.textContent = "Looking…"; const o = await window.slabPrices.find(c, true); if (!o.options.length) { toast("Card Hedge has nothing for this card"); openSheet(c.id); return; } c.chOptions = o.options; c.chV = 2; await saveQuiet(c); openSheet(c.id); return; }
     if (v === "reset") {
       const old = c.ch; delete c.ch; const h = (c.guide?.history || []).filter(s => s.via !== "cardhedge"); c.guide = {...(c.guide || {}), history: h, sales: h.slice(0, 12)};
       await saveQuiet(c); toast("Removed. Finding other matches…");
-      const o = await window.slabPrices.find(c, true); c.chOptions = o.options.filter(m => m.id !== old.id); if (!c.chOptions.length) { delete c.chOptions; c.chNone = true; toast("No other matches found"); } await saveQuiet(c); openSheet(c.id); return;
+      const o = await window.slabPrices.find(c, true); c.chOptions = o.options.filter(m => m.id !== old.id); c.chV = 2; if (!c.chOptions.length) { delete c.chOptions; c.chNone = true; toast("No other matches found"); } await saveQuiet(c); openSheet(c.id); return;
     }
     c.ch = {...c.chOptions[+v], by: "you"}; delete c.chOptions; delete c.chNone; await saveQuiet(c); cloudRefresh([c.id]);
   } catch (x) { toast(x?.stop ? x.message : "Couldn't save. Try again."); }
@@ -2076,7 +2082,7 @@ function chFill(m, by){
 }
 function chPicks(open){
   const box = $("#idPick"); box.hidden = !idCards.length; if (!idCards.length) { box.innerHTML = ""; return; }
-  box.innerHTML = open ? `<b>Which one is yours?</b><div class="mopts">${idCards.map((m, i) => `<button type="button" class="mopt" data-pick="${i}">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<b>${esc(m.variant)}</b><small>${esc(m.name)}${m.number ? " · #" + esc(m.number) : ""}</small></button>`).join("")}</div>` : `<button type="button" class="linkbtn" data-pick="more" style="align-self:flex-start">Not your card? See other matches</button>`;
+  box.innerHTML = open ? `<b>Which one is yours?</b><div class="mopts">${idCards.map((m, i) => optTile(m, `data-pick="${i}"`)).join("")}</div>` : `<button type="button" class="linkbtn" data-pick="more" style="align-self:flex-start">Not your card? See other matches</button>`;
 }
 $("#idPick").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; if (b.dataset.pick === "more") return chPicks(true); chFill(idCards[+b.dataset.pick], "you"); chPicks(false); });
 ["player","year","set","number","parallel"].forEach(k => $("#c_" + k).addEventListener("input", () => { pendingCh = null; }));
@@ -2084,7 +2090,7 @@ async function chIdentify(){
   const st = $("#idStatus"), btn = $("#identify"); st.classList.remove("err"); btn.disabled = true; idCards = []; idCert = null; pendingCh = null; chPicks(false);
   try {
     if (!photos.front) {
-      st.textContent = "Searching Card Hedge…"; const r = await window.slabPrices.find(formCard());
+      st.textContent = "Searching Card Hedge…"; let r = await window.slabPrices.find(formCard()); if (!r.match && !r.options.length) r = await window.slabPrices.find(formCard(), true);
       if (r.match) { idCards = []; chFill(r.match, "exact"); return true; }
       idCards = r.options; if (!idCards.length) { st.textContent = "Card Hedge doesn't list a card like that. Check the player and number, or fill in the rest by hand."; return true; }
       st.textContent = "Tap the one that matches your card."; chPicks(true); return true;

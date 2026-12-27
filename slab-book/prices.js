@@ -1,5 +1,5 @@
 /* Slab Book price checks on the website, using the signed-in person's own Card Hedge key (kept in the database, never on this page).
-   A card is priced only once its exact Card Hedge match is known: by PSA/BGS/SGC/CGC cert, by a match with no doubt, or by picking it. */
+   A card is priced only once its exact Card Hedge match is known: by PSA/BGS/SGC/CGC cert, by its saved details, by its front photo, or by picking it when those two disagree. */
 window.slabPrices = (() => {
 "use strict";
 const PAR = /\b(silver|gold|orange|green|purple|red|blue|black|pink|teal|aqua|yellow|bronze|ruby|emerald|sapphire|refractor|x-?fractor|wave|shimmer|mojo|disco|holo|lava|speckle|cracked ice|hyper|neon|camo|tie.?dye|snakeskin|zebra|tiger|dragon|lazer|laser|scope|pulsar|choice|vinyl|superfractor|logoman|printing plate)\b/g;
@@ -45,21 +45,68 @@ const sure = (c, m) => samePlayer(c, m) && sameNumber(c, m) && sameYear(c, m) &&
 const closeness = (c, m) => 4 * sameNumber(c, m) + 2 * sameYear(c, m) + 2 * (variant(c.parallel) === variant(m.variant)) + sameSet(c, m) + (isAuto(c) === AUTO.test(about(m)));
 const slim = m => ({ id: m.card_id, player: m.player || "", category: m.category || "", rookie: !!m.rookie, subset: m.subset || "", auto: AUTO.test(about(m)), name: String(m.description || [m.set, m.player].filter(Boolean).join(" ")).slice(0, 140), variant: m.variant || "Base", number: m.number || "", set: m.set || "", img: /^https:\/\//.test(m.image || "") ? m.image : "" });
 
-/* → {match} when there is no doubt, {options} when a person should choose */
+/* "Aqua Refractor", "Aqua Foil" and "Aqua" are the same version under different names */
+const core = v => { const f = variant(v); if (f === "base") return f; const w = f.split(" ").filter(x => !/^(refractors?|foil|prizms?|finite|parallel)$/.test(x)); return (w.length ? w : f.split(" ")).sort().join(" "); };
+const COLOR = /^(silver|gold|orange|green|purple|red|blue|black|pink|teal|aqua|yellow|bronze|ruby|emerald|sapphire|fuchsia|magenta|white|copper|platinum|amethyst|jade)$/;
+const one = w => w.replace(/s$/, "");
+const digits = s => (nmb(s).match(/\d+$/) || [""])[0];
+const autoOk = (c, m) => isAuto(c) === AUTO.test(about(m));
+/* same set by name; the insert name is left out because sites word it differently and the card number already covers it */
+function setOk(c, m) {
+  const t = " " + flat(about(m)).split(" ").map(one).join(" ") + " ", me = " " + flat(words(c)).split(" ").map(one).join(" ") + " ";
+  return flat(noPar(c.set)).split(" ").filter(w => w && !SKIP.test(w) && !/^(autographs?|signatures?)$/.test(w)).every(w => t.includes(" " + one(w) + " "))
+    && KEYW.every(w => /^(autograph|signature)/.test(w) || !t.includes(" " + one(w) + " ") || me.includes(" " + one(w) + " "));
+}
+/* the one card in the list that fits, or null */
+function only(c, list) {
+  let l = list.filter(m => core(m.variant) === core(c.parallel));
+  const steps = [m => variant(m.variant) === variant(c.parallel), m => { const a = flat(c.insert).split(" ").map(one), b = flat(m.subset).split(" ").map(one).filter(w => w && !SKIP.test(w)); return flat(c.insert) ? b.some(w => a.includes(w)) : /^(base set)?$/.test(flat(m.subset)); }];
+  for (const f of steps) { if (l.length < 2) break; const k = l.filter(f); if (k.length) l = k; }
+  return l.length === 1 ? l[0] : null;
+}
+/* does the version the photo found fit what's saved on the card? */
+function fits(c, m) {
+  if (digits(c.number) && digits(m.number) !== digits(c.number)) return false;
+  if (core(m.variant) === core(c.parallel)) return true;
+  const mine = " " + flat(c.set + " " + (c.insert || "")) + " ";
+  return core(c.parallel) === "base" && /\d/.test(m.variant || "") && flat(m.variant).split(" ").filter(w => w !== "variation").every(w => mine.includes(" " + w + " "));
+}
+async function look(c) {
+  const u = c.frontAsset && window.slabPhoto ? window.slabPhoto(c.frontAsset) : ""; if (!u) return {};
+  try {
+    const r = await window.slabCHPhoto("image-match", await (await fetch(u)).blob()), b = r.status === 200 ? r.body || {} : {}, ok = m => m?.card_id && samePlayer(c, m) && sameYear(c, m) && (autoOk(c, m) || !AUTO.test(about(m)) && sameNumber(c, m));
+    return { best: ok(b.best_match) && +b.best_match.confidence >= .8 ? b.best_match : null, close: (b.candidates || []).filter(m => ok(m) && parseFloat(m.similarity ?? 0) >= 80) };
+  } catch { return {}; }
+}
+/* Card Hedge has no picture of many versions, so borrow one from a sale of that version */
+async function pictures(list) {
+  await Promise.all(list.filter(m => !m.img).map(async m => { try { const r = await call("comps", { card_id: m.id, grade: "Raw", count: 5, include_raw_prices: true }), s = (r.raw_prices || []).find(x => /^https:\/\/i\.ebayimg\.com\//.test(x.image || "")); if (s) { m.img = s.image; m.sold = true; } } catch (e) { if (e.stop) throw e; } }));
+  return list;
+}
+
+/* → {match} when details and photo settle it, {options} when a person should choose. choose: the person asked to see every version */
 async function find(c, choose) {
   if (!choose && /^(PSA|BGS|SGC|CGC)$/.test(c.grader || "") && /^\d{5,}$/.test(String(c.cert || "").trim())) {
     const r = (await call("details-by-certs", { certs: [String(c.cert).trim()], grader: c.grader })).results?.[0], m = r?.card;
     if (m?.card_id && samePlayer(c, m) && (sameNumber(c, m) || (r.card_source === "gemrate_id" && !nmb(c.number)))) return { match: { ...slim(m), by: "cert" } };
   }
   const seen = {}, setw = flat(noPar(c.set)).split(" ").filter(w => !/^(baseball|basketball|football|hockey|soccer)$/.test(w)).join(" ");
-  for (const q of [`${c.player} ${setw} ${c.number || ""}`, `${c.player} ${c.number || ""}`]) {
+  for (const q of [`${c.player} ${setw} ${c.number || ""}`, `${c.player} ${c.number || ""}`, core(c.parallel) === "base" ? "" : `${c.player} ${setw} ${c.number || ""} ${noPar(c.parallel)}`]) {
+    if (!q) continue;
     for (const m of (await call("card-search", { search: q.replace(/\s+/g, " ").trim(), page: 1, page_size: 50 })).cards || []) if (m.card_id && samePlayer(c, m)) seen[m.card_id] = m;
     if (!choose && Object.values(seen).some(m => sure(c, m))) break;
   }
-  const all = Object.values(seen), hit = all.filter(m => sure(c, m));
-  if (hit.length === 1 && !choose) return { match: { ...slim(hit[0]), by: "exact" } };
-  const near = all.filter(m => sameNumber(c, m));
-  return { options: (near.length ? near : all).sort((a, b) => closeness(c, b) - closeness(c, a)).slice(0, 12).map(slim) };
+  const all = Object.values(seen), byClose = (a, b) => closeness(c, b) - closeness(c, a);
+  if (choose) { const near = all.filter(m => sameNumber(c, m)); return { options: await pictures((near.length ? near : all).sort(byClose).slice(0, 12).map(slim)) }; }
+  const hit = all.filter(m => sure(c, m));
+  if (hit.length === 1) return { match: { ...slim(hit[0]), by: "exact" } };
+  const D = all.filter(m => sameNumber(c, m) && sameYear(c, m) && setOk(c, m) && autoOk(c, m)), d = only(c, D), p = await look(c);
+  if (p.best && fits(c, p.best)) return { match: { ...slim(p.best), by: "photo" } };
+  if (d && (!p.best || p.best.card_id === d.card_id)) return { match: { ...slim(d), by: "details" } };
+  /* only versions that could be this card: the ones the photo looks like, and the ones sharing its color */
+  const mine = core(c.parallel).split(" "), col = mine.filter(w => COLOR.test(w)), key = col.length ? col : mine, o = {};
+  for (const m of [p.best, d, ...(p.close || []).filter(m => sameNumber(c, m)), ...D.filter(m => core(m.variant).split(" ").some(w => key.includes(w))).sort(byClose)]) if (m && !o[m.card_id]) o[m.card_id] = seen[m.card_id] || m;
+  return { options: await pictures(Object.values(o).slice(0, 6).map(slim)) };
 }
 
 /* A sale counts only if its title doesn't name another version */
@@ -94,7 +141,7 @@ async function price(c) {
   if (!c.ch?.id) {
     const f = await find(c);
     if (f.match) { c.ch = f.match; delete c.chOptions; }
-    else { c.chOptions = f.options; g.lastError = f.options.length ? "Pick the matching card below to get prices" : "Card Hedge doesn't list this card"; c.guide = g; return f.options.length ? "pick" : "none"; }
+    else { c.chOptions = f.options; c.chV = 2; g.lastError = f.options.length ? "Pick the matching card below to get prices" : "Card Hedge doesn't have this version" + (variant(c.parallel) === "base" ? "" : ": " + noPar(c.parallel).trim()); c.guide = g; return f.options.length ? "pick" : "none"; }
   }
   const own = c.grader && gradeNo(c) ? c.grader + " " + gradeNo(c) : "Raw", want = own === "Raw" ? ["Raw", "PSA 10", "PSA 9"] : [own];
   let fresh = [], mine = 0;
@@ -131,5 +178,5 @@ function fields(m) {
   const brand = (set.match(/\b(Topps|Bowman|Panini|Upper Deck|Donruss|Leaf|Fleer|Score|Onit|O-Pee-Chee)\b/i) || [""])[0];
   return { player: m.player, year, brand, set, number: m.number, insert: m.subset, parallel: m.variant || "Base", rookie: m.rookie, auto: m.auto, category: m.category };
 }
-return { price, find, identify, fields, slim, _test: { find, keep, sure, merge } };
+return { price, find, identify, fields, slim, _test: { find, keep, sure, merge, core, only, fits, setOk } };
 })();
