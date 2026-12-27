@@ -212,7 +212,7 @@ async function enter(user) {
   document.documentElement.classList.toggle("shared", view === "shared");
   card(`<p>Opening your cards…</p>`); accountButton(); ready();
 }
-async function signOut() { if (me) put("slabbook.links." + me.id, null); await sb.auth.signOut(); location.reload(); }
+async function signOut() { if (me) put("slabbook.links." + me.id, null); await sb.auth.signOut({ scope: "local" }); location.reload(); }
 
 /* ---------- Account panel ---------- */
 function accountButton() {
