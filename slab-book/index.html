@@ -590,6 +590,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 @media (max-width:860px){input:not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:42px}}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
 
+.edbig{width:100%;min-height:48px;font-size:15.5px}.fx{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:44px;overflow-wrap:anywhere;padding:4px 0;border-bottom:1px dashed var(--line)}.fx:hover{border-color:var(--focus)}.fx:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
 /* market report */
 .rp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.rp-l{font-size:14px;color:var(--muted)}.rp-big{font:700 42px/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .mv{text-align:right;font:650 17px var(--display)}.mv small{display:block;font:400 12.5px var(--body);color:var(--muted)}
@@ -1533,12 +1534,13 @@ function openSheet(id){
       ${starBtn(c, true)}<button class="close gold" id="closeSheet">Close</button></div>
     <div class="pad">
     <div class="showcase">${displaySrc(c) ? `<button type="button" class="zoomimg main" data-zoom="${esc(displaySrc(c))}" aria-label="Zoom in on the card"><img src="${esc(displaySrc(c))}" alt="${esc(c.player || "Card")}"></button>` : `<div class="nophoto">No photo yet</div>`}${bk ? `<button type="button" class="zoomimg back" data-zoom="${esc(bk)}" aria-label="Zoom in on the back"><img src="${esc(bk)}" alt="Back of card"><span>Back</span></button>` : ""}</div>
+    ${canEdit ? `<button id="editCard" class="edbig">Edit details</button>` : ""}
     <details class="sec"><summary><span>Card details</span><span class="sumv">${esc([c.year, c.number ? "#" + c.number : ""].filter(Boolean).join(" · "))}</span></summary><div class="cardback"><div class="facts">
       ${[["Player", c.player], ["Team", t?.name || c.team], ["Sport", c.sport], ["Year", c.year], ["Brand", c.brand], ["Set", c.set], ["Card #", c.number], ["Insert", c.insert], ["Parallel", c.parallel || "Base"],
          ["Numbered", runLabel(c) ? numLabel(c) + (copyNo(c) && printRun(c) !== "1" ? " (copy " + copyNo(c) + " of " + printRun(c) + ")" : "") : "No"], ["Rookie", c.rookie ? "Yes" : "No"], ["Auto / memorabilia", mem],
          ["Grade", c.grader && c.grade ? c.grader + " " + c.grade : "Raw"], ["Cert #", c.cert], ["License", c.licensed === false ? "Unlicensed" : "Licensed"], ["Centering", c.center],
          ["Acquired", [c.date, c.source].filter(Boolean).join(" · ")], ["Paid", num(c.cost) != null ? money(num(c.cost)) : ""], ["Grading fees", num(c.fees) ? money(num(c.fees)) : ""]]
-        .filter(([, v]) => v != null && String(v).trim() !== "").map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("")}
+        .filter(([, v]) => v != null && String(v).trim() !== "").map(([k, v]) => canEdit ? `<button type="button" class="fx" data-fx="${esc(k)}"><span>${esc(k)}</span>${esc(v)}</button>` : `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("")}
       ${c.condition ? `<div style="grid-column:1/-1"><span>Condition</span>${esc(c.condition)}</div>` : ""}
       ${c.notes ? `<div style="grid-column:1/-1"><span>Notes</span>${esc(c.notes)}</div>` : ""}
     </div></div></details>
@@ -1573,7 +1575,7 @@ function openSheet(id){
         <div><span>You're ${mv!=null && mv-b<0 ? "down" : "up"}</span>${mv!=null && b ? money(Math.abs(mv-b)) : "—"}</div>
       </div>
     </div></details>
-    ${canEdit ? `<div class="row"><button id="editCard">Edit details</button><button class="danger" id="delAsk">Delete card</button></div><div id="delBox"></div>` : `${c.shared ? "" : `<p class="muted" style="font-size:12.5px;margin:0">Example data, not a real sale history.</p>`}`}
+    ${canEdit ? `<div class="row"><button class="danger" id="delAsk">Delete card</button></div><div id="delBox"></div>` : `${c.shared ? "" : `<p class="muted" style="font-size:12.5px;margin:0">Example data, not a real sale history.</p>`}`}
     </div>
   </div>`;
   $("#sheet").hidden = false; $("#scrim").hidden = false; document.body.style.overflow = "hidden";
@@ -1615,7 +1617,10 @@ function openSheet(id){
     c.comps = {...(c.comps||{}), sales:[{date: $("#ms_date").value || new Date().toISOString().slice(0,10), price:p, title: $("#ms_title").value || "Logged sale", source:"Logged by you"}, ...(c.comps?.sales||[])], updatedAt: Date.now(), source: c.comps?.source || "Logged by you"};
     await persist(c); toast("Sale added"); openSheet(c.id);
   };
-  $("#editCard").onclick = () => { closeSheet(); loadForm(c); location.hash = "#add"; };
+  const FX = {Player:"player", Team:"team", Sport:"sport", Year:"year", Brand:"brand", Set:"set", "Card #":"number", Insert:"insert", Parallel:"parallel", Numbered:"serial", Rookie:"rookie", "Auto / memorabilia":"auto", Grade:"grader", "Cert #":"cert", License:"licensed", Centering:"center", Acquired:"date", Paid:"cost", "Grading fees":"fees"};
+  const edit = k => { closeSheet(); loadForm(c); location.hash = "#add"; if (k) setTimeout(() => { const el = $("#c_" + k); if (!el) return; el.focus({preventScroll: true}); el.scrollIntoView({block: "center"}); }, 80); };
+  $("#editCard").onclick = () => edit();
+  $("#sheet").querySelectorAll("[data-fx]").forEach(b => b.onclick = () => edit(FX[b.dataset.fx]));
   $("#delAsk").onclick = () => {
     $("#delBox").innerHTML = `<div class="confirm"><span>Delete this card and its sale history?</span><button class="danger" id="delYes">Delete</button><button id="delNo">Keep it</button></div>`;
     $("#delNo").onclick = () => $("#delBox").innerHTML = "";
