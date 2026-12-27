@@ -21,6 +21,7 @@ if (inv) { put("slabbook.join", inv[1]); history.replaceState(null, "", location
 /* ---------- Photos: private files opened with links that expire ---------- */
 let links = {};
 window.slabPhoto = id => links[id]?.u || "";
+window.slabOwner = () => role === "owner" && view === "mine";
 async function signPhotos(ids) {
   const now = Date.now(), need = [...new Set(ids)].filter(id => id && id.includes("/") && !(links[id]?.t > now + 864e5));
   for (let i = 0; i < need.length; i += 100) {

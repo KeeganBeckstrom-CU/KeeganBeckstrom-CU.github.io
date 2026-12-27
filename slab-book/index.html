@@ -581,7 +581,7 @@ header.top nav.tabs{order:3}
 .prow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;color:var(--ink)}
 .prow small{color:var(--muted)}.prow .linkbtn{min-height:44px}
 .banner.viewing{justify-content:space-between}
-html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared #refreshNew,html.shared #refreshAll,html.shared .steps-wrap{display:none!important}
+html.shared #tab-add,html.shared #toDesk,html.shared .morelinks a[href="#logos"],html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared #refreshNew,html.shared #refreshAll,html.shared .steps-wrap{display:none!important}
 .salelog{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .mbox{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .mbox .now{color:var(--muted)}.mbox .linkbtn{min-height:36px}
@@ -608,7 +608,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 .rp-add{border-top:1px solid var(--line);padding-top:6px}.rp-add summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14.5px;color:var(--muted)}.rp-add .salelog{border:0;padding-top:4px}
 #sheet .status:empty{display:none}
 /* more */
-.morelinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0 30px}.morelinks a{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;padding:15px 16px}.morelinks a:hover{border-color:var(--focus)}.more-h{font-size:21px}
+.morelinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0 30px}.morelinks a{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;padding:15px 16px}.morelinks a[hidden]{display:none}.morelinks a:hover{border-color:var(--focus)}.more-h{font-size:21px}
 .gtab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;background:var(--surface)}.gtab th{font-size:13px;font-weight:500;color:var(--muted);text-align:left;padding:10px 12px;white-space:nowrap}.gtab td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}.gtab .r{text-align:right;white-space:nowrap}.gtab td small{display:block;font-size:12.5px;color:var(--muted)}
 .gtab th:first-child,.gtab td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}.gt-c{all:unset;cursor:pointer;display:flex;gap:11px;align-items:center;min-width:190px}.gt-c:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}.gt-c img,.gt-c i{width:36px;height:50px;object-fit:cover;border-radius:4px;background:var(--sunk);flex:none}.gt-c b{display:block;font-weight:650;line-height:1.25}.gt-c small{line-height:1.3}.gt-c em{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}.gt-c em.go{color:var(--up)}.gt-c em.maybe{color:var(--warn)}
 .gtab input{width:64px;text-align:center;min-height:42px;font-size:16px}.gtab button.tn{min-height:40px;white-space:nowrap}#view-more .tablebox{border:1px solid var(--line);border-radius:12px}
@@ -796,7 +796,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 
   <section id="view-more" hidden>
     <h2>More</h2>
-    <nav class="morelinks" aria-label="More pages"><a href="#logos">Teams, graders and price keys</a><a href="#grade">Grading calculator</a></nav>
+    <nav class="morelinks" aria-label="More pages"><a href="#logos">Teams, graders and price keys</a><a href="#grade">Grading calculator</a><a href="#carddesk" id="toDesk" hidden>Send my players to Card Desk alerts</a></nav>
     <h3 class="more-h">Should you grade it?</h3>
     <p class="muted" style="margin:4px 0 14px">Every raw card you own, best bets first. Type your own grade guess if you want to keep one.</p>
     <div id="gradeTable"></div>
@@ -885,7 +885,7 @@ html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href=
 
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
-<script src="backend.js?v=6"></script>
+<script src="backend.js?v=7"></script>
 <script src="prices.js?v=6"></script>
 <script src="crop.js?v=1"></script>
 <script>
@@ -2258,7 +2258,7 @@ function gradeRow(c){
   const a9 = net(v9.price), a10 = net(v10.price), call = a9 != null && a9 > 0 ? ["go", "Worth grading, even as a 9"] : a10 != null && a10 > 0 ? ["maybe", "Only pays as a 10"] : a10 != null ? ["no", "Sell it raw"] : ["", raw == null ? "Needs a price" : "No PSA 10 sales yet"];
   return {c, raw, v9: v9.price, v10: v10.price, n9: v9.sales, n10: v10.sales, a9, a10, call, gem: t && p10 != null ? p10/t : null};
 }
-function renderMore(){
+function renderMore(){ $("#toDesk").hidden = !(window.slabOwner && window.slabOwner());
   const L = baseCards().filter(c => !c.grader && c.status !== "Sold").map(gradeRow).sort((a, b) => (b.a10 ?? -1e9) - (a.a10 ?? -1e9) || (b.raw ?? -1) - (a.raw ?? -1) || String(a.c.player).localeCompare(String(b.c.player)));
   const gain = v => v == null ? "—" : `<span style="color:var(${v > 0 ? "--up" : "--down"})">${v > 0 ? "+" : "−"}${money(Math.abs(v))}</span>`;
   const cnt = n => n ? `<small>${n} sale${n === 1 ? "" : "s"}</small>` : "";
@@ -2282,6 +2282,9 @@ function route(){
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
+let handed = false;
+function toCardDesk(){ if (location.hash !== "#carddesk" || handed) return; const L = [...new Set(cards.filter(c => !c.example && !c.shared && c.status !== "Sold" && c.player).map(c => c.player.trim() + (c.sport ? "|" + c.sport : "")))]; if (!L.length || !window.slabOwner || !window.slabOwner()) return; handed = true; location.href = "https://card-desk.pages.dev/#own=" + encodeURIComponent(L.join("~")); }
+window.addEventListener("hashchange", () => { handed = false; toCardDesk(); }); setInterval(toCardDesk, 700);
 
 cards = lsGet(LS.cards, []); teamOv = lsGet(LS.teams, {}); graderOv = lsGet(LS.graders, {});
 if (cards.length) showingExamples = false;
