@@ -22,8 +22,8 @@ async function call(path, body) {
     const r = await window.slabCH(path, body), s = r?.status;
     if (s === 200) return r.body || {};
     if (s === 404 || s === 400 || s === 422) return {};
-    if (r?.error === "no key") throw stop("Save your Card Hedge key first: Teams & graders, then Price data sources.", "no_key");
-    if (s === 401 || s === 403) throw stop("Card Hedge didn't accept your key. Paste a current one under Teams & graders.", "bad_key");
+    if (r?.error === "no key") throw stop("Save your Card Hedge key first: More, Teams and graders, then Price data sources.", "no_key");
+    if (s === 401 || s === 403) throw stop("Card Hedge didn't accept your key. Paste a current one under More, Teams and graders.", "bad_key");
     if (s === 429) { const w = +r.retry || 15; if (w > 120 || i >= 3) throw stop("Card Hedge's daily limit is used up. It resets at 7 PM Detroit time.", "limit"); await wait(w * 1000); continue; }
     if (i >= 1) throw new Error("Card Hedge didn't answer. Try again in a few minutes.");
     await wait(2000);
@@ -73,12 +73,13 @@ function keep(title, ctx) {
   if (b.length && !(a.length && a.includes(b[0]))) return false;
   return AUTO.test(s) === AUTO.test(ctx);
 }
+const saleUrl = u => { const id = (String(u || "").match(/ebay\.com\/itm\/(?:[^/?]+\/)?(\d{9,})/) || [])[1]; return id ? { url: "https://www.ebay.com/itm/" + id } : {}; };
 async function sales(c, m, grade) {
   const ctx = (words(c) + " " + m.name + " " + m.set + " " + m.variant).replace(TEAMS, " ").toLowerCase(), n = (grade.match(/[\d.]+$/) || [""])[0];
   const label = grade === "Raw" ? "Ungraded" : n === "10" ? grade : "Grade " + n;
   const r = await call("comps", { card_id: m.id, grade, count: 50, include_raw_prices: true });
   return (r.raw_prices || []).filter(s => +s.price > 0 && s.sale_date && keep(s.title, ctx))
-    .map(s => ({ date: String(s.sale_date).slice(0, 10), grade: label, price: Math.round(+s.price * 100) / 100, title: String(s.title || "").slice(0, 60), source: s.price_source || "Card Hedge", via: "cardhedge" }));
+    .map(s => ({ date: String(s.sale_date).slice(0, 10), grade: label, price: Math.round(+s.price * 100) / 100, title: String(s.title || "").slice(0, 60), source: s.price_source || "Card Hedge", via: "cardhedge", ...saleUrl(s.sale_url) }));
 }
 function merge(old, fresh) {
   const seen = new Set(), out = [];
@@ -110,8 +111,8 @@ async function price(c) {
 async function identify(front) {
   const [slab, raw] = await Promise.all([window.slabCHPhoto("details-by-cert-ocr", front), window.slabCHPhoto("image-match", front)]);
   for (const r of [slab, raw]) {
-    if (r.error === "no key") throw stop("Save your Card Hedge key first: Teams & graders, then Price data sources.", "no_key");
-    if (r.status === 401) throw stop("Card Hedge didn't accept your key. Paste a current one under Teams & graders.", "bad_key");
+    if (r.error === "no key") throw stop("Save your Card Hedge key first: More, Teams and graders, then Price data sources.", "no_key");
+    if (r.status === 401) throw stop("Card Hedge didn't accept your key. Paste a current one under More, Teams and graders.", "bad_key");
   }
   const b = raw.status === 200 ? raw.body || {} : {}, options = (b.candidates || []).filter(m => m?.card_id).map(slim), cert = slab.status === 200 && slab.body?.cert_info?.cert ? slab.body.cert_info : null;
   if (cert && slab.body.card?.card_id) return { card: slim(slab.body.card), cert, sure: slab.body.card_source !== "card_match" || +slab.body.match_confidence >= .9, options };

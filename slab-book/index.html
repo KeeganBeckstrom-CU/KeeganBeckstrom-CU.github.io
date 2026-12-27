@@ -579,7 +579,7 @@ header.top nav.tabs{order:3}
 .prow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;color:var(--ink)}
 .prow small{color:var(--muted)}.prow .linkbtn{min-height:44px}
 .banner.viewing{justify-content:space-between}
-html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared #refreshNew,html.shared #refreshAll,html.shared .steps-wrap{display:none!important}
+html.shared #tab-add,html.shared .morelinks a[href="#logos"],html.shared a[href="#add"],html.shared .quick a[href="#logos"],html.shared a.feat[href="#logos"],html.shared .star,html.shared #refreshNew,html.shared #refreshAll,html.shared .steps-wrap{display:none!important}
 .salelog{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .mbox{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .mbox .now{color:var(--muted)}.mbox .linkbtn{min-height:36px}
@@ -589,6 +589,26 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 .mopt b{font-weight:650}.mopt small{color:var(--muted)}
 @media (max-width:860px){input:not([type=checkbox]):not([type=color]),select,textarea{font-size:16px;min-height:42px}}
 @media (max-width:480px){.salelog{grid-template-columns:1fr 1fr}.salelog button{grid-column:1/-1}}
+
+/* market report */
+.rp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.rp-l{font-size:14px;color:var(--muted)}.rp-big{font:700 42px/1.05 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mv{text-align:right;font:650 17px var(--display)}.mv small{display:block;font:400 12.5px var(--body);color:var(--muted)}
+.rp-why,.rp-gain{margin:0;font-size:15px;color:var(--muted);line-height:1.45}.rp-gain{color:var(--ink)}.rp-up{gap:12px;align-items:center;font-size:13.5px}
+.rp{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:16px;min-width:0}.rp-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.rp-h h3{font-size:19px}.rp-g{min-width:0}.rp-g select{max-width:210px;min-height:42px}
+.rp-r{align-self:stretch}.rp-r button{flex:1;min-height:40px;font-size:14px}.rp-r{display:flex}
+.rp-sum{margin:0;font-size:15px;color:var(--muted)}.rp-sum b{color:var(--ink);font-weight:650}.rp-key{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.rp svg.trend .td{fill:#0092B7;stroke:var(--surface);stroke-width:1.5}.rp svg.trend .td.on{fill:var(--accent);r:7}.rp svg.trend .tline{stroke:var(--ink);stroke-width:2;opacity:.45}.rp svg.trend .td:hover{r:6}
+.rp-list{list-style:none;margin:0;padding:0}.rp-list li{display:flex;justify-content:space-between;gap:16px;padding:12px 8px;margin:0 -8px;border-top:1px solid var(--line);border-radius:4px}.rp-list li:first-child{border-top:0}.rp-list li.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rp-list li>div:first-child{min-width:0}.rp-list b{display:block;font-size:15.5px;font-weight:650}.rp-list span{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4}.rp-list small{font-size:13px;color:var(--muted)}.rp-list a{color:inherit}
+.rp-p{text-align:right;flex:none}.rp-p b{font:700 19px var(--display);font-variant-numeric:tabular-nums}.rp-p small{display:block;max-width:84px;line-height:1.3}.rp-more{width:100%;min-height:46px}
+.rp-add{border-top:1px solid var(--line);padding-top:6px}.rp-add summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14.5px;color:var(--muted)}.rp-add .salelog{border:0;padding-top:4px}
+#sheet .status:empty{display:none}
+/* more */
+.morelinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0 30px}.morelinks a{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;padding:15px 16px}.morelinks a:hover{border-color:var(--focus)}.more-h{font-size:21px}
+.gtab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;background:var(--surface)}.gtab th{font-size:13px;font-weight:500;color:var(--muted);text-align:left;padding:10px 12px;white-space:nowrap}.gtab td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}.gtab .r{text-align:right;white-space:nowrap}.gtab td small{display:block;font-size:12.5px;color:var(--muted)}
+.gtab th:first-child,.gtab td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}.gt-c{all:unset;cursor:pointer;display:flex;gap:11px;align-items:center;min-width:190px}.gt-c:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}.gt-c img,.gt-c i{width:36px;height:50px;object-fit:cover;border-radius:4px;background:var(--sunk);flex:none}.gt-c b{display:block;font-weight:650;line-height:1.25}.gt-c small{line-height:1.3}.gt-c em{font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}.gt-c em.go{color:var(--up)}.gt-c em.maybe{color:var(--warn)}
+.gtab input{width:64px;text-align:center;min-height:42px;font-size:16px}.gtab button.tn{min-height:40px;white-space:nowrap}#view-more .tablebox{border:1px solid var(--line);border-radius:12px}
+@media (max-width:600px){.gtab td,.gtab th{padding-left:8px;padding-right:8px}.gt-c{min-width:0;width:148px;gap:0}.gt-c img,.gt-c i{display:none}.gt-c small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gtab td:first-child{box-shadow:1px 0 0 var(--line)}}
 </style>
 </head>
 <body>
@@ -600,8 +620,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       <a href="#home" id="tab-home">Home</a>
       <a href="#collection" id="tab-collection">Collection</a>
       <a href="#add" id="tab-add">Add card</a>
-      <a href="#logos" id="tab-logos">Teams &amp; graders</a>
-      <a href="#grade" id="tab-grade">Grade it?</a>
+      <a href="#more" id="tab-more">More</a>
     </nav>
   </div>
 </header>
@@ -740,7 +759,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
           <label class="f">Grade<input id="c_grade" placeholder="10"></label>
           <label class="f">Cert #<input id="c_cert"></label>
           <label class="f">Auto grade<input id="c_autograde"></label>
-          <label class="f">Est. raw grade<input id="c_estgrade" placeholder="8–9"></label>
+          <label class="f">Your grade guess<input id="c_estgrade" placeholder="8–9"></label>
           <label class="f">Centering (front)<input id="c_center" placeholder="55/45"></label>
           <label class="f wide">Condition notes<textarea id="c_condition" placeholder="Corners, edges, surface, print lines…"></textarea></label>
         </div></fieldset>
@@ -769,6 +788,14 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
       </form>
     </div>
     <datalist id="teamList"></datalist>
+  </section>
+
+  <section id="view-more" hidden>
+    <h2>More</h2>
+    <nav class="morelinks" aria-label="More pages"><a href="#logos">Teams, graders and price keys</a><a href="#grade">Grading calculator</a></nav>
+    <h3 class="more-h">Should you grade it?</h3>
+    <p class="muted" style="margin:4px 0 14px">Every raw card you own, best bets first. Type your own grade guess if you want to keep one.</p>
+    <div id="gradeTable"></div>
   </section>
 
   <section id="view-logos" hidden>
@@ -855,7 +882,7 @@ html.shared #tab-add,html.shared #tab-logos,html.shared a[href="#add"],html.shar
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
 <script src="backend.js?v=6"></script>
-<script src="prices.js?v=4"></script>
+<script src="prices.js?v=5"></script>
 <script>
 (() => {
 "use strict";
@@ -987,7 +1014,7 @@ function normGrade(g){
 function allSales(c){
   const own = gradeKey(c), seen = new Set(), out = [];
   const add = (x, src, gk) => { const p = num(x?.price), d = String(x?.date || "").slice(0, 10); if (p == null || p <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-    const k = d + "|" + p.toFixed(2) + "|" + gk; if (seen.has(k)) return; seen.add(k); out.push({date: d, price: p, grade: gk, title: x.title || "", source: x.source || src}); };
+    const k = d + "|" + p.toFixed(2) + "|" + gk; if (seen.has(k)) return; seen.add(k); out.push({date: d, price: p, grade: gk, title: x.title || "", source: x.source || src, url: x.url || ""}); };
   for (const x of (c.guide?.history || c.guide?.sales || [])) add(x, c.guide?.source || "SportsCardsPro", normGrade(x.grade));
   for (const x of (c.comps?.sales || [])) add(x, c.comps?.source || "eBay", own);
   return out.sort((a, b) => b.date.localeCompare(a.date));
@@ -1047,7 +1074,7 @@ function printRun(c){ const m = String(c?.serial || "").match(/(?:\/|\bof\b)\s*(
 const copyNo = c => { const m = String(c?.serial || "").match(/^\s*(\d{1,5})\s*(?:\/|of)/i); return m ? String(+m[1]) : ""; };
 const runLabel = c => { const r = printRun(c); if (!r) return ""; const unsure = /[a-z]{3,}/i.test(String(c.serial).replace(/\bof\b/ig, "")); return (r === "1" ? "1/1" : "/" + r) + (unsure ? "?" : ""); };
 const numLabel = c => { const r = printRun(c); if (!r) return ""; const n = copyNo(c); return n && r !== "1" ? n + "/" + r : runLabel(c); };
-function setText(c){ return [c.year, c.set || c.brand].filter(Boolean).join(" ") || "Unidentified set"; }
+function setText(c){ return [/^(19|20)\d\d/.test(c.set || "") ? "" : c.year, c.set || c.brand].filter(Boolean).join(" ") || "Unidentified set"; }
 function imgSrc(c, side){ if (c["_" + side + "Url"]) return c["_" + side + "Url"]; if (c[side + "Asset"]) return window.slabPhoto(c[side + "Asset"]); return c[side + "Data"] || ""; }
 const isHot = c => { const st = compStats(c); return !!(st && st.trend != null && st.trend >= .1 && c.status !== "Sold"); };
 function tileHTML(c){
@@ -1055,7 +1082,7 @@ function tileHTML(c){
   const graded = !!(c.grader && c.grade);
   const extras = [c.insert, c.parallel && c.parallel !== "Base" ? c.parallel : "", runLabel(c) ? "Numbered " + runLabel(c) : ""].filter(Boolean).join(" · ");
   const tags = [c.insert, c.parallel && c.parallel !== "Base" ? c.parallel : "", runLabel(c), c.rookie ? "RC" : "", c.auto && c.auto !== "None" ? "Auto" : ""].filter(Boolean).join(" ");
-  const well = `<div class="well">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.05)this.classList.add('rot')" onerror="this.remove()">` : `<div class="ph"><b>${esc(c.player || "New card")}</b><span>${esc(extras || setText(c))}</span></div>`}${isHot(c) ? `<span class="fire-tag">▲ ${Math.round(st.trend*100)}%</span>` : ""}${checkingNow(c) ? `<span class="chk-now"><span class="spin sm" aria-hidden="true"></span>Checking</span>` : ""}${runLabel(c) ? `<span class="numtag" title="Numbered${copyNo(c) ? " " + esc(copyNo(c)) + " of " : ": only "}${esc(printRun(c))}${copyNo(c) ? "" : " made"}">${esc(numLabel(c))}</span>` : ""}${graded ? "" : `<span class="rawtag">RAW${c.estgrade ? " · est " + esc(c.estgrade) : ""}</span>`}</div>`;
+  const well = `<div class="well">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.05)this.classList.add('rot')" onerror="this.remove()">` : `<div class="ph"><b>${esc(c.player || "New card")}</b><span>${esc(extras || setText(c))}</span></div>`}${isHot(c) ? `<span class="fire-tag">▲ ${Math.round(st.trend*100)}%</span>` : ""}${checkingNow(c) ? `<span class="chk-now"><span class="spin sm" aria-hidden="true"></span>Checking</span>` : ""}${runLabel(c) ? `<span class="numtag" title="Numbered${copyNo(c) ? " " + esc(copyNo(c)) + " of " : ": only "}${esc(printRun(c))}${copyNo(c) ? "" : " made"}">${esc(numLabel(c))}</span>` : ""}${graded ? "" : `<span class="rawtag">RAW</span>`}</div>`;
   const holder = graded && c.grader === "PSA" ? psaSlab(c, well)
     : graded
     ? `<div class="slab"><div class="label"><div class="lt"><div class="l1">${esc(setText(c))}${c.number ? " #" + esc(c.number) : ""}</div><div class="l2">${esc(c.player || "Unknown player")}</div><div class="l3">${esc(tags || " ")}</div></div><div class="gr">${g?.logo ? `<img src="${esc(g.logo)}" alt="${esc(c.grader)}">` : `<span class="gn">${esc(c.grader)}</span>`}<b>${esc(c.grade)}</b></div></div>${well}</div>`
@@ -1366,7 +1393,7 @@ document.addEventListener("click", async e => {
 }, true);
 function render(){
   const base = baseCards();
-  renderSummary(base); renderChips(base); if (!$("#view-home").hidden) renderHome();
+  renderSummary(base); renderChips(base); if (!$("#view-home").hidden) renderHome(); if (!$("#view-more").hidden && !document.activeElement?.dataset.est) renderMore();
   try { syncAutoPx(); } catch {}
   $("#vGrid").setAttribute("aria-pressed", viewMode === "grid"); $("#vList").setAttribute("aria-pressed", viewMode === "list");
   $("#autoUpd").checked = autoOn();
@@ -1381,7 +1408,7 @@ function render(){
     lb.innerHTML = list.length ? `<table class="ltable"><thead><tr><th><span class="sr">Favorite</span></th><th>Card</th><th>Grade</th><th>Team</th><th>Status</th><th class="r">Value</th><th class="r">Last sale</th><th class="r">Paid</th><th class="r">Gain</th><th>Prices</th></tr></thead><tbody>${list.map(c => {
       const {t, style} = themeVars(c), st = compStats(c), gn = gainOf(c), src = displaySrc(c), f = freshness(c);
       return `<tr data-id="${esc(c.id)}" tabindex="0" style="${style}"><td style="width:46px">${starBtn(c)}</td><td><div class="lcard"><span class="lthumb">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span><div style="min-width:0"><div class="lname">${esc(c.player || "Unknown player")}${c.example ? ` <span class="chip example">Example</span>` : ""}</div><div class="lsub">${esc(setText(c))}${c.number ? " #" + esc(c.number) : ""}${[c.parallel && c.parallel !== "Base" ? c.parallel : "", c.rookie ? "RC" : "", c.auto && c.auto !== "None" ? "Auto" : ""].filter(Boolean).map(x => " · " + esc(x)).join("")}${runLabel(c) ? ` <span class="numpill" title="Numbered${copyNo(c) ? " " + esc(copyNo(c)) + " of " : ": only "}${esc(printRun(c))}${copyNo(c) ? "" : " made"}">${esc(numLabel(c))}</span>` : ""}</div></div></div></td>
-        <td>${c.grader && c.grade ? `<span class="gpill">${esc(c.grader)} ${esc(c.grade)}</span>` : `<span class="rpill">Raw${c.estgrade ? " ~" + esc(c.estgrade) : ""}</span>`}</td>
+        <td>${c.grader && c.grade ? `<span class="gpill">${esc(c.grader)} ${esc(c.grade)}</span>` : `<span class="rpill">Raw</span>`}</td>
         <td style="white-space:nowrap"><span class="tdot"></span>${esc(t?.name || c.team || "—")}</td>
         <td>${c.status && c.status !== "In collection" ? `<span class="chip ${c.status.replace(/ /g,"-")}">${esc(c.status)}${c.status==="Listed"&&num(c.ask)!=null?" · "+money(num(c.ask)):""}</span>` : `<span class="muted">In collection</span>`}</td>
         <td class="r"><b>${priceLine(c)}</b></td>
@@ -1413,42 +1440,62 @@ let openId = null;
 const findCard = id => cards.find(c => c.id === id) || EXAMPLES.find(c => c.id === id);
 const GRADE_LABEL = g => g === "Ungraded" ? "Raw" : /\s/.test(g) ? g : "Grade " + g;
 function gradeOrder(g){ if (g === "Ungraded") return 0; const n = parseFloat(g) || parseFloat(String(g).split(" ")[1]) || 0; return n + (/\s/.test(g) ? (g.startsWith("PSA") ? .01 : .02) : 0); }
-function trendChart(c, gk, range){
-  const all = allSales(c), grades = [...new Set(all.map(x => x.grade))].sort((a,b) => gradeOrder(a) - gradeOrder(b));
-  const st = compStats(c, gk);
-  const cut = range === "all" ? "" : new Date(Date.now() - (range === "1y" ? 365 : 90)*DAY).toISOString().slice(0,10);
-  const pts = (st?.sales || []).filter(x => x.date >= cut).slice().reverse();
-  const chips = grades.length > 1 ? `<div class="tchips" role="group" aria-label="Grade">${grades.map(g => `<button type="button" data-tg="${esc(g)}" aria-pressed="${g === gk}">${esc(GRADE_LABEL(g))}${g === gradeKey(c) ? " ·  yours" : ""}<small>${all.filter(x => x.grade === g).length}</small></button>`).join("")}</div>` : "";
-  const ranges = `<div class="tchips rng" role="group" aria-label="Time range">${[["3m","3M"],["1y","1Y"],["all","All"]].map(([k,l]) => `<button type="button" data-tr="${k}" aria-pressed="${k === range}">${l}</button>`).join("")}</div>`;
-  const pct = v => v == null ? "—" : `<span style="color:var(${v >= 0 ? "--up" : "--down"})">${v >= 0 ? "▲" : "▼"} ${Math.abs(v*100).toFixed(0)}%</span>`;
-  const stats = st ? `<div class="tstats"><div><span class="eyebrow">Sales</span><b>${st.n}</b><small>since ${esc(st.first.slice(0,7))}</small></div><div><span class="eyebrow">Recent</span><b>${money(st.recent5)}</b><small>median, last ${Math.min(5, st.n)}</small></div><div><span class="eyebrow">Trend</span><b>${pct(st.chg5)}</b><small>vs the 5 before</small></div><div><span class="eyebrow">High</span><b>${money(st.high)}</b><small>${esc(st.hiS.date)}</small></div><div><span class="eyebrow">Low</span><b>${money(st.low)}</b><small>${esc(st.loS.date)}</small></div>${st.yoy != null ? `<div><span class="eyebrow">Year over year</span><b>${pct(st.yoy)}</b><small>last 12 mo vs prior</small></div>` : ""}</div>` : "";
-  let svg = "";
-  if (pts.length) {
-    /* point-to-point line through every sale, oldest to newest */
-    const narrow = (window.innerWidth || 800) < 600, W = narrow ? 340 : 640, H = narrow ? 220 : 260, L = narrow ? 44 : 52, R = narrow ? 10 : 16, T = 14, B = 30;
-    const t = d => new Date(d + "T12:00:00").getTime(), t0 = t(pts[0].date), t1 = Math.max(t(pts[pts.length-1].date), t0 + DAY);
-    const ps = pts.map(p => p.price), lo = Math.min(...ps), hi = Math.max(...ps);
-    const step = (() => { const span = (hi - lo) || hi || 1, raw = span / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw) || raw; })();
-    const y0 = Math.max(0, Math.floor((lo - step * .5) / step) * step), y1 = Math.ceil((hi + step * .5) / step) * step;
-    const X = d => L + (pts.length === 1 ? (W - L - R) / 2 : (t(d) - t0) / (t1 - t0) * (W - L - R)), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
-    const fmt = v => v >= 1000 ? "$" + (v / 1000).toFixed(v % 1000 ? 1 : 0) + "k" : "$" + (Math.round(v) === v ? v : v.toFixed(2));
-    const grid = []; for (let v = y0; v <= y1 + 1e-9; v += step) grid.push(`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tg"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="tl">${fmt(v)}</text>`);
-    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const dlab = d => { const [yy, mm, dd] = d.split("-"); return (t1 - t0) > 400 * DAY ? months[+mm - 1] + " '" + yy.slice(2) : months[+mm - 1] + " " + (+dd); };
-    const xt = []; { const gap = narrow ? 70 : 90, last = pts.length - 1; [0, ...pts.map((_, i) => i).slice(1, -1), last].forEach(i => { const x = X(pts[i].date); if (xt.every(j => Math.abs(X(pts[j].date) - x) >= gap) && (i === last || Math.abs(X(pts[last].date) - x) >= gap || pts.length === 1)) xt.push(i); }); if (!xt.includes(last)) xt.push(last); }
-    const xticks = xt.map(i => `<text x="${X(pts[i].date).toFixed(1)}" y="${H-10}" text-anchor="${i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}" class="tl">${dlab(pts[i].date)}</text>`).join("");
-    const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p.date).toFixed(1)},${Y(p.price).toFixed(1)}`).join("");
-    const area = pts.length > 1 ? `${line} L${X(pts[pts.length-1].date).toFixed(1)},${(H-B).toFixed(1)} L${X(pts[0].date).toFixed(1)},${(H-B).toFixed(1)} Z` : "";
-    const last = pts[pts.length - 1];
-    const dots = pts.map((p, i) => `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.price).toFixed(1)}" r="${i === pts.length - 1 ? 5.5 : 4}" class="td${i === pts.length - 1 ? " last" : ""}" data-d="${esc(p.date)}" data-p="${p.price}" data-s="${esc(p.source)}" data-t="${esc(p.title || "")}" tabindex="0"><title>${esc(p.date)} · ${money(p.price)} · ${esc(p.source)}</title></circle>`).join("");
-    svg = `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${pts.length} sales of ${esc(GRADE_LABEL(gk))}, ${money(lo)} to ${money(hi)}">
-      <defs><linearGradient id="tfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0092B7" stop-opacity=".28"/><stop offset="1" stop-color="#0092B7" stop-opacity="0"/></linearGradient></defs>
-      ${grid.join("")}<line x1="${L}" x2="${W-R}" y1="${(H-B).toFixed(1)}" y2="${(H-B).toFixed(1)}" class="tax"/>
-      ${area ? `<path d="${area}" fill="url(#tfill)"/>` : ""}<path d="${line}" class="tline"/>${dots}${xticks}</svg>
-      <div class="treadout" aria-live="polite"><b>${money(last.price)}</b> · ${esc(last.date)} · ${esc(last.source)}${last.title ? ` · <span>${esc(last.title)}</span>` : ""}</div>`;
-  } else svg = `<div class="tempty">${st ? "No sales in this range. Try All." : "No sales on record for " + esc(GRADE_LABEL(gk)) + " yet."}</div>`;
-  const table = st ? `<details class="allsales"><summary>All ${st.n} ${esc(GRADE_LABEL(gk))} sales</summary><div class="tablebox" style="max-height:320px;overflow:auto"><table class="sales"><thead><tr><th>Date</th><th>Sale</th><th style="text-align:right">Price</th></tr></thead><tbody>${st.sales.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.title || GRADE_LABEL(x.grade))}<div class="muted" style="font-size:11px">${esc(x.source)}</div></td><td class="p">${money(x.price)}</td></tr>`).join("")}</tbody></table></div></details>` : "";
-  return `<div class="trendhead"><h3 style="font-size:15px">Price trend · ${esc(GRADE_LABEL(gk))}</h3>${ranges}</div>${chips}${svg}<div class="tlegend"><span><i class="lg-d"></i>Each dot is a sale — tap one to see it</span></div>${stats}${table}`;
+/* ---------- Market report: what it's worth, then every past sale ---------- */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const niceDate = d => { const [y, m, dd] = String(d).split("-"); return MON[+m - 1] + " " + (+dd) + (y === String(new Date().getFullYear()) ? "" : ", " + y); };
+const medianOf = a => { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length ? (b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2) : null; };
+function worthWhy(c){
+  const own = allSales(c).filter(x => x.grade === gradeKey(c)), cut = new Date(Date.now() - 120*DAY).toISOString().slice(0,10), rec = own.filter(x => x.date >= cut), n = a => a.length === 1 ? "1 sale" : a.length + " sales";
+  if (c.status === "Sold") return "You sold this card.";
+  if (rec.length) return rec.length === 1 ? "From 1 sale in the last 4 months, so it's a rough number." : `The middle price of ${n(rec)} in the last 4 months.`;
+  if (num(c.guide?.value) != null) return `From the ${esc(c.guide.source || "SportsCardsPro")} price guide. No sales in the last 4 months.`;
+  if (own.length) return `The middle price of ${own.length === 1 ? "the only sale" : "all " + n(own)}. The last one was ${niceDate(own[0].date)}, so it may be out of date.`;
+  return num(c.manualValue) != null ? "The value you typed in." : "";
+}
+function worthMove(c){
+  const st = compStats(c); if (st && st.sales[Math.min(4, st.n - 1)].date < new Date(Date.now() - 180*DAY).toISOString().slice(0,10)) return ""; /* too old to call a trend */
+  if (!st || st.chg5 == null || Math.abs(st.chg5) < .03) return st?.chg5 != null ? `<span class="mv">Steady</span>` : "";
+  return `<span class="mv" style="color:var(${st.chg5 > 0 ? "--up" : "--down"})">${st.chg5 > 0 ? "▲ Up" : "▼ Down"} ${Math.abs(st.chg5*100).toFixed(0)}%<small>last 5 sales vs the ${Math.min(5, st.n - 5)} before</small></span>`;
+}
+function reportTop(c, mv, b){
+  const g = mv != null && b ? mv - b : null;
+  return `<div class="rp-top"><div><span class="rp-l">${mv != null ? "Worth about" : c.status === "Sold" ? "Sold" : "No price yet"}</span>${mv != null ? `<div class="rp-big">${money(mv)}</div>` : c.status === "Sold" && num(c.soldprice) != null ? `<div class="rp-big">${money(num(c.soldprice))}</div>` : ""}</div>${mv != null ? worthMove(c) : ""}</div>
+    ${worthWhy(c) ? `<p class="rp-why">${worthWhy(c)}</p>` : ""}${g != null ? `<p class="rp-gain">You paid ${money(b)}. You're <b style="color:var(${g < 0 ? "--down" : "--up"})">${g < 0 ? "down" : "up"} ${money(Math.abs(g))}</b>.</p>` : ""}`;
+}
+function salesChart(sales){
+  const pts = sales.slice().reverse(); if (pts.length < 3) return "";
+  const nar = (window.innerWidth || 800) < 600, W = nar ? 340 : 640, H = nar ? 170 : 190, L = 46, R = 12, T = 12, B = 26, t = d => new Date(d + "T12:00:00").getTime(), t0 = t(pts[0].date), t1 = Math.max(t(pts.at(-1).date), t0 + DAY);
+  const ps = pts.map(p => p.price), lo = Math.min(...ps), hi = Math.max(...ps), raw = ((hi - lo) || hi || 1) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(m => m*mag).find(v => v >= raw) || raw;
+  const y0 = Math.max(0, Math.floor(lo/step)*step), y1 = Math.max(y0 + step, Math.ceil(hi/step)*step), X = d => L + 6 + (t(d) - t0)/(t1 - t0)*(W - L - R - 12), Y = v => T + (1 - (v - y0)/(y1 - y0))*(H - T - B);
+  const fmt = v => v >= 1000 ? "$" + +(v/1000).toFixed(1) + "k" : "$" + +v.toFixed(2); let grid = "";
+  for (let v = y0; v <= y1 + 1e-9; v += step) grid += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="tg"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="tl">${fmt(v)}</text>`;
+  const long = t1 - t0 > 330*DAY, lab = d => { const [y, m, dd] = d.split("-"); return long ? MON[+m-1] + " " + y : MON[+m-1] + " " + (+dd); };
+  /* the line is the middle of each 5 sales in a row, so one odd sale doesn't bend it */
+  const mid = pts.map((p, i) => { const a = Math.max(0, Math.min(i - 2, pts.length - 5)); return [X(p.date), Y(medianOf(ps.slice(a, a + 5)))]; });
+  const line = pts.length >= 6 ? `<path class="tline" d="${mid.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join("")}"/>` : "";
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${pts.length} sales from ${money(lo)} to ${money(hi)}">${grid}${line}${pts.map((p, i) => `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.price).toFixed(1)}" r="4.5" class="td" data-i="${pts.length - 1 - i}"><title>${money(p.price)}, ${niceDate(p.date)}</title></circle>`).join("")}<text x="${L+2}" y="${H-7}" class="tl">${lab(pts[0].date)}</text><text x="${W-R}" y="${H-7}" text-anchor="end" class="tl">${lab(pts.at(-1).date)}</text></svg><p class="rp-key">${line ? "Each dot is one sale. The line is the typical price." : "Each dot is one sale."} Tap a dot to find it in the list.</p>`;
+}
+function trendChart(c, gk, range, more){
+  const all = allSales(c), own = gradeKey(c), grades = [...new Set([own, ...all.map(x => x.grade)])].filter(g => g === own || all.some(x => x.grade === g)).sort((a, b) => (b === own) - (a === own) || gradeOrder(b) - gradeOrder(a));
+  const mine = all.filter(x => x.grade === gk), cut = range === "all" ? "" : new Date(Date.now() - (range === "1y" ? 365 : 90)*DAY).toISOString().slice(0,10), S = mine.filter(x => x.date >= cut), typ = medianOf(S.map(x => x.price));
+  const n90 = mine.filter(x => x.date >= new Date(Date.now() - 90*DAY).toISOString().slice(0,10)).length, n1 = mine.filter(x => x.date >= new Date(Date.now() - 365*DAY).toISOString().slice(0,10)).length, show = more || S.length <= 10 ? S : S.slice(0, 8);
+  const ps = S.map(x => x.price), R = [["3m", "3 months", n90], ["1y", "1 year", n1], ["all", "All", mine.length]].filter(([k, , n], i, A) => k === "all" || k === range || n && n !== A[i+1][2]);
+  return `<div class="rp-h"><h3>Past sales</h3>${grades.length > 1 ? `<label class="rp-g"><span class="sr">Grade</span><select data-gsel>${grades.map(g => `<option value="${esc(g)}"${g === gk ? " selected" : ""}>${esc(GRADE_LABEL(g))}${g === own ? ", yours" : ""} (${all.filter(x => x.grade === g).length})</option>`).join("")}</select></label>` : ""}</div>
+    ${R.length > 1 ? `<div class="seg rp-r" role="group" aria-label="How far back">${R.map(([k, l]) => `<button type="button" data-tr="${k}" aria-pressed="${k === range}">${l}</button>`).join("")}</div>` : ""}
+    ${S.length ? `<p class="rp-sum">${S.length === 1 ? "1 sale" : `<b>${S.length}</b> sales, from <b>${money(Math.min(...ps))}</b> to <b>${money(Math.max(...ps))}</b>`}</p>${salesChart(S)}
+    <ol class="rp-list">${show.map((x, i) => { const d = typ && S.length > 2 ? x.price/typ - 1 : 0, u = /^https:\/\/(www\.)?ebay\.com\//.test(x.url || "") ? x.url : "";
+      return `<li data-row="${i}"><div><b>${niceDate(x.date)}</b><span>${esc(x.title || GRADE_LABEL(x.grade))}</span><small>${esc(x.source)}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">See the sale</a>` : ""}</small></div><div class="rp-p"><b>${money(x.price)}</b>${Math.abs(d) >= .15 ? `<small>${Math.abs(d*100).toFixed(0)}% ${d > 0 ? "above" : "below"} typical</small>` : ""}</div></li>`; }).join("")}</ol>
+    ${S.length > show.length ? `<button type="button" class="rp-more" data-more>Show all ${S.length} sales</button>` : ""}` : `<p class="tempty">${mine.length ? "No sales in that time. Pick a longer one." : "No past sales found for " + esc(GRADE_LABEL(gk)) + " yet."}</p>`}`;
+}
+function wireReport(box, card, note){
+  const draw = more => { box.innerHTML = note + trendChart(card, box.dataset.g, box.dataset.r, more); };
+  box.addEventListener("change", e => { const s = e.target.closest("[data-gsel]"); if (s) { box.dataset.g = s.value; box.dataset.r = "all"; draw(); box.querySelector("[data-gsel]")?.focus(); } });
+  box.addEventListener("click", e => {
+    const d = e.target.closest("circle[data-i]"), r = e.target.closest("[data-tr]");
+    if (r) { box.dataset.r = r.dataset.tr; return draw(); }
+    if (e.target.closest("[data-more]")) return draw(true);
+    if (d) { const i = d.dataset.i; if (!box.querySelector(`[data-row="${i}"]`)) draw(true); box.querySelectorAll(".on").forEach(x => x.classList.remove("on")); box.querySelector(`circle[data-i="${i}"]`)?.classList.add("on"); const li = box.querySelector(`[data-row="${i}"]`); li?.classList.add("on"); li?.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); }
+  });
 }
 function sparkSVG(){ return ""; }
 const refCard = c => ({...c, comps: null, guide: {history: c.guide?.reference?.history || [], source: "SportsCardsPro"}});
@@ -1481,7 +1528,7 @@ function openSheet(id){
   const mem = [c.auto && c.auto !== "None" ? c.auto + " auto" : "", c.relic && c.relic !== "None" ? c.relic : ""].filter(Boolean).join(", ") || "—";
   $("#sheet").innerHTML = `<div class="in" style="${style}">
     <div class="hero"><div class="tm">${esc(t?.name || c.team || c.sport || "")}</div><div class="pl">${esc(c.player || "Unknown player")}</div><div class="ln">${esc(line)}</div>
-      ${c.grader && c.grade ? `<div class="gbig${c.grader === "PSA" ? " psa" : ""}">${c.grader === "PSA" ? `<img src="${PSA_LOGO_RED}" alt="PSA">` : g?.logo ? `<img src="${esc(g.logo)}" alt="${esc(c.grader)}">` : `<span class="gn">${esc(c.grader)}</span>`}${esc(c.grade)}${c.cert ? `<span class="gn">#${esc(c.cert)}</span>` : ""}</div>` : `<div class="ln" style="margin-top:10px">RAW${c.estgrade ? " · est. " + esc(c.estgrade) : ""}</div>`}
+      ${c.grader && c.grade ? `<div class="gbig${c.grader === "PSA" ? " psa" : ""}">${c.grader === "PSA" ? `<img src="${PSA_LOGO_RED}" alt="PSA">` : g?.logo ? `<img src="${esc(g.logo)}" alt="${esc(c.grader)}">` : `<span class="gn">${esc(c.grader)}</span>`}${esc(c.grade)}${c.cert ? `<span class="gn">#${esc(c.cert)}</span>` : ""}</div>` : `<div class="ln" style="margin-top:10px">RAW</div>`}
       <div class="badge">${t?.logo ? `<img src="${esc(t.logo)}" alt="">` : `<span class="mono">${esc(mono(t?.name || c.team))}</span>`}</div>
       ${starBtn(c, true)}<button class="close gold" id="closeSheet">Close</button></div>
     <div class="pad">
@@ -1489,7 +1536,7 @@ function openSheet(id){
     <details class="sec"><summary><span>Card details</span><span class="sumv">${esc([c.year, c.number ? "#" + c.number : ""].filter(Boolean).join(" · "))}</span></summary><div class="cardback"><div class="facts">
       ${[["Player", c.player], ["Team", t?.name || c.team], ["Sport", c.sport], ["Year", c.year], ["Brand", c.brand], ["Set", c.set], ["Card #", c.number], ["Insert", c.insert], ["Parallel", c.parallel || "Base"],
          ["Numbered", runLabel(c) ? numLabel(c) + (copyNo(c) && printRun(c) !== "1" ? " (copy " + copyNo(c) + " of " + printRun(c) + ")" : "") : "No"], ["Rookie", c.rookie ? "Yes" : "No"], ["Auto / memorabilia", mem],
-         ["Grade", c.grader && c.grade ? c.grader + " " + c.grade : "Raw" + (c.estgrade ? " (est. " + c.estgrade + ")" : "")], ["Cert #", c.cert], ["License", c.licensed === false ? "Unlicensed" : "Licensed"], ["Centering", c.center],
+         ["Grade", c.grader && c.grade ? c.grader + " " + c.grade : "Raw"], ["Cert #", c.cert], ["License", c.licensed === false ? "Unlicensed" : "Licensed"], ["Centering", c.center],
          ["Acquired", [c.date, c.source].filter(Boolean).join(" · ")], ["Paid", num(c.cost) != null ? money(num(c.cost)) : ""], ["Grading fees", num(c.fees) ? money(num(c.fees)) : ""]]
         .filter(([, v]) => v != null && String(v).trim() !== "").map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("")}
       ${c.condition ? `<div style="grid-column:1/-1"><span>Condition</span>${esc(c.condition)}</div>` : ""}
@@ -1505,24 +1552,16 @@ function openSheet(id){
       </div>
       <div class="row"><button class="primary" id="qSave">Save status</button><span class="status" id="qMsg"></span></div>
     </div></details>` : ""}
-    <details class="sec" open><summary><span>Market report</span><span class="sumv"><span class="chip upd" id="cardUpd" hidden><span class="spin sm" aria-hidden="true"></span>Updating…</span>${mv != null ? money(mv) : ""}</span></summary><div class="cardback">
-      <div class="row" style="justify-content:space-between;align-items:flex-end">
-        <div><span class="eyebrow">Most recent sale</span><div class="big">${st ? money(st.last) : "—"}</div><span style="font-size:12.5px">${st ? esc(st.lastDate) + " · " + trendTxt : "No sales recorded yet"}</span></div>
-        <div style="text-align:right"><span class="eyebrow">Updated</span><div style="font-size:13px"><span class="dot ${freshness(c)}"></span> ${ago(priceTime(c))}</div><span style="font-size:11px" class="muted">${esc((c.guide?.updatedAt || 0) > (c.comps?.updatedAt || 0) ? (c.guide?.source || "SportsCardsPro") : (c.comps?.source || ""))}</span></div>
-      </div>
-      <div class="kv">
-        <div><span class="eyebrow">Median</span><b>${st ? money(st.median) : "—"}</b></div>
-        <div><span class="eyebrow">Range</span><b>${st ? money(st.low) + "–" + money(st.high).slice(1) : "—"}</b></div>
-        <div><span class="eyebrow">You're ${mv!=null && mv-b<0 ? "down" : "up"}</span><b style="color:var(${mv!=null&&mv-b<0?"--down":"--up"})">${mv!=null && b ? money(Math.abs(mv-b)) : "—"}</b></div>
-      </div>
-      ${c.guide?.lastError && canEdit ? `<div class="status">${esc(c.guide.lastError)}</div>` : ""}${num(c.guide?.value) != null ? `<div class="guidebox"><div><span class="eyebrow">Price guide · ${esc(gradeKey(c) === "Ungraded" ? "raw" : gradeKey(c).includes(" ") ? gradeKey(c) : "grade " + gradeKey(c))}</span><b>${money(num(c.guide.value))}</b></div><div class="muted" style="font-size:12px;text-align:right">${c.guide.url ? `<a href="${esc(c.guide.url)}" target="_blank" rel="noopener">SportsCardsPro</a>` : "SportsCardsPro"} · ${ago(c.guide.updatedAt)}${c.guide.lastError ? `<div style="color:var(--down)">${esc(c.guide.lastError)}</div>` : ""}</div></div>` : ""}
-      <div class="trendbox" id="trendBox" data-g="${esc(gradeKey(c))}" data-r="all">${trendChart(c, gradeKey(c), "all")}</div>
-      ${!compStats(c) && c.guide?.reference?.history?.length ? `<div class="trendbox" id="refBox" data-g="${esc(gradeKey(c))}" data-r="all"><div class="refnote"><b>Reference only:</b> ${esc(c.guide.reference.label || "Your exact parallel isn't tracked, so this shows the base version of the same card.")} ${c.guide.reference.url ? `<a href="${esc(c.guide.reference.url)}" target="_blank" rel="noopener">Source</a>` : ""}</div>${trendChart(refCard(c), gradeKey(c), "all")}</div>` : ""}
-      ${err}
-      ${canEdit ? `<div class="row"><button class="primary" id="pullComps">Update price</button></div>${matchBox(c)}<div class="salelog"><label class="f">Sold for ($)<input id="ms_price" inputmode="decimal"></label><label class="f">Date<input id="ms_date" type="date"></label><button id="ms_add">Add a sale</button><input id="ms_title" hidden></div>` : ""}
+    <details class="sec" open><summary><span>Market report</span><span class="sumv"><span class="chip upd" id="cardUpd" hidden><span class="spin sm" aria-hidden="true"></span>Updating…</span></span></summary><div class="cardback">
+      ${reportTop(c, mv, b)}
+      ${c.guide?.lastError && canEdit ? `<div class="status">${esc(c.guide.lastError)}</div>` : ""}
+      ${canEdit ? `<div class="row rp-up"><button class="primary" id="pullComps">Update price</button><span class="muted">${priceTime(c) ? "Checked " + ago(priceTime(c)) : "Not checked yet"}</span></div>${matchBox(c)}` : `<p class="muted" style="margin:0;font-size:13px">Checked ${ago(priceTime(c))}</p>`}
       <div class="status" id="compStatus"></div>
+      <div class="rp" id="trendBox" data-g="${esc(gradeKey(c))}" data-r="all">${trendChart(c, gradeKey(c), "all")}</div>
+      ${!compStats(c) && c.guide?.reference?.history?.length ? `<div class="rp" id="refBox" data-g="${esc(gradeKey(c))}" data-r="all"><div class="refnote"><b>Reference only:</b> ${esc(c.guide.reference.label || "Your exact parallel isn't tracked, so this shows the base version of the same card.")} ${c.guide.reference.url ? `<a href="${esc(c.guide.reference.url)}" target="_blank" rel="noopener">Source</a>` : ""}</div>${trendChart(refCard(c), gradeKey(c), "all")}</div>` : ""}
+      ${err}
+      ${canEdit ? `<details class="rp-add"><summary>Add a sale yourself</summary><div class="salelog"><label class="f">Sold for ($)<input id="ms_price" inputmode="decimal"></label><label class="f">Date<input id="ms_date" type="date"></label><button id="ms_add">Add a sale</button><input id="ms_title" hidden></div></details>` : ""}
     </div></details>
-    ${!c.grader ? `<details class="sec"><summary><span>PSA grade outlook</span></summary>${psaPanel(c)}</details>` : ""}
     <details class="sec"><summary><span>Ready to sell</span><span class="sumv">${c.ask != null && c.ask !== "" ? "Asking " + money(num(c.ask)) : ""}</span></summary><div class="cardback">
       <span class="eyebrow">Listing title (80 characters max)</span>
       <div class="copybox">${esc(listingTitle(c))}</div>
@@ -1534,18 +1573,12 @@ function openSheet(id){
         <div><span>You're ${mv!=null && mv-b<0 ? "down" : "up"}</span>${mv!=null && b ? money(Math.abs(mv-b)) : "—"}</div>
       </div>
     </div></details>
-    ${!c.grader ? `<div class="row"><button id="toCalc">Should I grade it?</button></div>` : ""}
     ${canEdit ? `<div class="row"><button id="editCard">Edit details</button><button class="danger" id="delAsk">Delete card</button></div><div id="delBox"></div>` : `${c.shared ? "" : `<p class="muted" style="font-size:12.5px;margin:0">Example data, not a real sale history.</p>`}`}
     </div>
   </div>`;
   $("#sheet").hidden = false; $("#scrim").hidden = false; document.body.style.overflow = "hidden";
-  const readDot = e => { const d = e.target.closest("circle[data-d]"); if (!d) return false; const box = d.closest(".trendbox"); box.querySelectorAll("circle.on").forEach(x => x.classList.remove("on")); d.classList.add("on");
-    const ro = box.querySelector(".treadout"); if (ro) ro.innerHTML = `<b>${money(+d.dataset.p)}</b> · ${esc(d.dataset.d)} · ${esc(d.dataset.s)}${d.dataset.t ? ` · <span>${esc(d.dataset.t)}</span>` : ""}`; return true; };
-  $("#sheet").querySelectorAll(".trendbox").forEach(bx => bx.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && readDot(e)) e.preventDefault(); }));
-  const tb = $("#trendBox"); if (tb) tb.addEventListener("click", e => { if (readDot(e)) return; const g = e.target.closest("[data-tg]"), r = e.target.closest("[data-tr]"); if (!g && !r) return;
-    if (g) tb.dataset.g = g.dataset.tg; if (r) tb.dataset.r = r.dataset.tr; tb.innerHTML = trendChart(c, tb.dataset.g, tb.dataset.r); });
-  const rb = $("#refBox"); if (rb) rb.addEventListener("click", e => { if (readDot(e)) return; const g = e.target.closest("[data-tg]"), r = e.target.closest("[data-tr]"); if (!g && !r) return;
-    if (g) rb.dataset.g = g.dataset.tg; if (r) rb.dataset.r = r.dataset.tr; const note = rb.querySelector(".refnote").outerHTML; rb.innerHTML = note + trendChart(refCard(c), rb.dataset.g, rb.dataset.r); });
+  if ($("#trendBox")) wireReport($("#trendBox"), c, "");
+  if ($("#refBox")) wireReport($("#refBox"), refCard(c), $("#refBox .refnote").outerHTML);
   $("#closeSheet").onclick = closeSheet; $("#closeSheet").focus(); updateSheetStatus();
   $("#sheet").querySelectorAll("[data-zoom]").forEach(z => z.onclick = () => openZoom(z.dataset.zoom));
   $("#copyTitle").onclick = () => copy(listingTitle(c));
@@ -2061,7 +2094,7 @@ Reply with only JSON:
     st.innerHTML = `<span class="ai">Filled in by Claude.</span>${cropped ? " Front photo cropped and straightened for the collection screen; tap Adjust crop to fine-tune." : ""} Check each field before saving.${r.confidence_notes ? " " + esc(r.confidence_notes) : ""}`;
   } catch (e) {
     st.classList.add("err");
-    st.textContent = e?.code === "no_key" ? "Save your Card Hedge key first: Teams & graders, then Price data sources. You can still fill in the details by hand."
+    st.textContent = e?.code === "no_key" ? "Save your Card Hedge key first: More, Teams and graders, then Price data sources. You can still fill in the details by hand."
       : e?.code === "bad_key" ? "Claude didn't accept your API key. Paste a current one under Teams & graders."
       : e?.code === "no_credit" ? "Your Claude API account is out of credit. Add some at platform.claude.com, then try again."
       : e?.code === "not_granted" ? "Card reading needs your OK for Claude. You can still fill in the details by hand."
@@ -2176,13 +2209,33 @@ document.querySelectorAll("#calcForm input, #calcForm select").forEach(el => el.
 function prefillCalc(c){ psaToCalc(c); }
 calc();
 
-const VIEWS = ["home","collection","add","logos","grade"];
+/* ---------- More: grade estimates for every raw card, in one table ---------- */
+const GT = TIERS[0], GSHIP = 8, GCUT = .13;
+function gradeRow(c){
+  const raw = marketValue(c), v9 = gradeValue(c, "9"), v10 = gradeValue(c, "PSA 10"), net = v => v == null || raw == null ? null : (v - raw)*(1 - GCUT) - GT.fee - GSHIP, pop = guidePSA(c), t = num(pop?.popTotal), p10 = num(pop?.grades["10"]?.pop);
+  const a9 = net(v9.price), a10 = net(v10.price), call = a9 != null && a9 > 0 ? ["go", "Worth grading, even as a 9"] : a10 != null && a10 > 0 ? ["maybe", "Only pays as a 10"] : a10 != null ? ["no", "Sell it raw"] : ["", raw == null ? "Needs a price" : "No PSA 10 sales yet"];
+  return {c, raw, v9: v9.price, v10: v10.price, n9: v9.sales, n10: v10.sales, a9, a10, call, gem: t && p10 != null ? p10/t : null};
+}
+function renderMore(){
+  const L = baseCards().filter(c => !c.grader && c.status !== "Sold").map(gradeRow).sort((a, b) => (b.a10 ?? -1e9) - (a.a10 ?? -1e9) || (b.raw ?? -1) - (a.raw ?? -1) || String(a.c.player).localeCompare(String(b.c.player)));
+  const gain = v => v == null ? "—" : `<span style="color:var(${v > 0 ? "--up" : "--down"})">${v > 0 ? "+" : "−"}${money(Math.abs(v))}</span>`;
+  const cnt = n => n ? `<small>${n} sale${n === 1 ? "" : "s"}</small>` : "";
+  $("#gradeTable").innerHTML = L.length ? `<div class="tablebox"><table class="gtab"><thead><tr><th>Card</th><th>Your guess</th><th class="r">Raw</th><th class="r">As a 9</th><th class="r">PSA 10</th><th class="r">Profit as a 9</th><th class="r">Profit as a 10</th><th aria-label="Calculator"></th></tr></thead><tbody>${L.map(r => { const c = r.c, ed = !c.example && !c.shared, src = displaySrc(c);
+    return `<tr data-id="${esc(c.id)}"><td><button type="button" class="gt-c" data-open="${esc(c.id)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i></i>`}<span><b>${esc(c.player || "Unknown player")}</b><small>${esc(setText(c))}${c.parallel && c.parallel !== "Base" ? ", " + esc(c.parallel) : ""}</small><em class="${r.call[0]}">${r.call[1]}</em></span></button></td><td>${ed ? `<input data-est="${esc(c.id)}" value="${esc(c.estgrade || "")}" placeholder="–" maxlength="8" aria-label="Your grade guess for ${esc(c.player || "this card")}">` : esc(c.estgrade || "—")}</td><td class="r">${money(r.raw)}</td><td class="r">${money(r.v9)}${cnt(r.n9)}</td><td class="r">${money(r.v10)}${cnt(r.n10)}${r.gem != null ? `<small>${Math.round(r.gem*100)}% get a 10</small>` : ""}</td><td class="r">${gain(r.a9)}</td><td class="r">${gain(r.a10)}</td><td><button type="button" class="tn" data-calc="${esc(c.id)}">Calculator</button></td></tr>`; }).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">Prices are the middle of real sales. "As a 9" can include other grading companies. Profit is compared with selling it raw, after ${GT.co}'s $${GT.fee} fee, $${GSHIP} shipping and ${GCUT*100}% selling fees. An 8 or lower would usually lose money.</p>` : `<div class="empty"><h3>No raw cards</h3><p>Cards that aren't graded show up here.</p></div>`;
+}
+$("#gradeTable").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) return openSheet(b.dataset.open); const k = e.target.closest("[data-calc]"), c = k && findCard(k.dataset.calc); if (c) { psaToCalc(c); location.hash = "#grade"; } });
+$("#gradeTable").addEventListener("change", async e => { const i = e.target.closest("[data-est]"); if (!i) return; const c = cards.find(x => x.id === i.dataset.est); if (!c) return; const was = c.estgrade; c.estgrade = i.value.trim();
+  try { await persist(c); toast("Guess saved"); } catch { c.estgrade = was; i.value = was || ""; toast("Couldn't save. Try again."); } });
+
+const VIEWS = ["home","collection","add","more","logos","grade"];
 function route(){
   const h = (location.hash || "#home").slice(1), v = VIEWS.includes(h) ? h : "home";
-  for (const n of VIEWS) { $("#view-" + n).hidden = n !== v; const a = $("#tab-" + n); if (n === v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
+  for (const n of VIEWS) { $("#view-" + n).hidden = n !== v; const a = $("#tab-" + n); if (!a) continue; if (n === v || n === "more" && (v === "logos" || v === "grade")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   if (v === "add") { if (!editing) loadForm(null); fillTeamList(); }
   else editing = null;
   if (v === "logos") renderLocker();
+  if (v === "more") renderMore();
   if (v === "home") renderHome();
   window.scrollTo(0,0);
 }
