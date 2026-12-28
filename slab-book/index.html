@@ -885,7 +885,7 @@ html.shared #tab-add,html.shared #toDesk,html.shared .morelinks a[href="#logos"]
 
 <script src="supabase.js"></script>
 <script src="config.js?v=2"></script>
-<script src="backend.js?v=8"></script>
+<script src="backend.js?v=9"></script>
 <script src="prices.js?v=6"></script>
 <script src="crop.js?v=1"></script>
 <script>
@@ -2309,6 +2309,7 @@ route(); render(); showConnBanner(); renderPriceStatus();
         prefsRef = book.collection("settings").doc("prefs");
         tcaRef = book.collection("settings").doc("thecardapi");
         tcaRef.onSnapshot(snap => { tcaOn = !!(snap.exists && snap.data()?.key); renderTca(); }, () => {});
+        book.collection("settings").doc("carddesk").onSnapshot(snap => { deskKey = snap.exists ? snap.data()?.key || "" : ""; if (window.slabDeskNew && deskKey) { window.slabDeskNew = false; toast("Card Desk connected. Cards you buy there show up here."); } deskPull(); }, () => {});
         chRef = book.collection("settings").doc("cardhedge");
         chRef.onSnapshot(snap => { chOn = !!(snap.exists && snap.data()?.key); renderCh(); }, () => {});
         
@@ -2337,6 +2338,7 @@ route(); render(); showConnBanner(); renderPriceStatus();
             maybeAutoRefresh();
           }
           if (cards.length) showingExamples = false;
+          cardsIn = true; setTimeout(deskPull, 0);
           render(); renderPriceStatus(); if (openId && cards.some(c => c.id === openId)) openSheet(openId);
         }, () => { toast("Couldn't load your saved cards. Showing cards saved in this browser."); colRef = null; book = null; storeMode = "local"; cards = lsGet(LS.cards, []); render(); });
       }
@@ -2345,6 +2347,45 @@ route(); render(); showConnBanner(); renderPriceStatus();
   showConnBanner(); render();
   if (storeMode === "local") maybeAutoRefresh();
 })();
+/* Cards bought in Card Desk: added here with the listing's photo, once each, whenever this page is open */
+let deskKey = "", cardsIn = false, deskBusy = false, deskLast = 0;
+const DESK = window.SLAB_DESK || "https://card-desk.pages.dev/api/slab";
+const deskAsk = (q, body) => fetch(DESK + q, {method: body ? "POST" : "GET", headers: {"x-slab-key": deskKey, ...(body ? {"content-type": "application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+async function deskPhoto(id){
+  let r = null; try { r = await deskAsk("?img=" + encodeURIComponent(id)); if (r.ok) return await r.blob(); } catch {}
+  const e = await fetch("https://i.ebayimg.com/images/g/" + id + "/s-l1600.jpg?gl=1"); if (e.ok) return await e.blob();
+  if (e.status === 404) return null; throw new Error("photo");
+}
+async function deskAdd(d){
+  const c = {id: d.id, createdAt: Date.now(), status: "In collection", licensed: true, source: "eBay, from Card Desk"};
+  for (const k of F) if (c[k] == null) c[k] = d[k] == null ? "" : k === "cost" ? num(d[k]) : String(d[k]).slice(0, 200);
+  c.title = ""; c.rookie = !!d.rookie; c.fees = c.ask = c.soldprice = null; c.notes = d.itemId ? "eBay item " + d.itemId : "";
+  const t = teamInfo(c.team); if (t) c.team = t.name;
+  if (d.ch?.id) c.ch = d.ch;
+  if (d.sales?.length) { const g = c.grader ? (c.grade === "10" ? c.grader + " 10" : "Grade " + c.grade) : "Ungraded"; c.guide = {history: d.sales.map(s => ({...s, grade: g, via: "cardhedge"})), source: "Card Hedge", sources: ["Card Hedge"]}; c.guide.sales = c.guide.history.slice(0, 12); }
+  const img = d.img ? await deskPhoto(d.img) : null;
+  if (img) {
+    const front = await shrink(img, 1600, "image/jpeg", .82), up = await assets.upload(front.blob, {type: "image/jpeg"}); c.frontAsset = up.id; c._frontUrl = up.url;
+    /* crop only when the card's edges are clear; Crop photo on the card page fixes the rest */
+    try { const f = await window.slabCrop.find(front.dataUrl, !!c.grader); if (f && f.score >= .83) { const w = await warp(front.dataUrl, f.q), sm = await shrink(w.blob, 1400, "image/jpeg", .82), u2 = await assets.upload(sm.blob, {type: "image/jpeg"}); c.displayAsset = u2.id; c._displayUrl = u2.url; } } catch {}
+  }
+  await persist(c); return c;
+}
+async function deskPull(force){
+  if (!deskKey || !cardsIn || !assets || !colRef || deskBusy || document.hidden || (!force && Date.now() - deskLast < 20000)) return;
+  deskBusy = true; deskLast = Date.now(); const done = [], added = [];
+  try {
+    const r = await deskAsk(""); if (r.status === 401) { deskKey = ""; toast("Card Desk needs connecting again: in Card Desk, tap More, then Slab Book."); return; }
+    if (!r.ok) return;
+    for (const d of (await r.json()).cards || []) {
+      if (!cards.some(c => c.id === d.id)) { try { added.push(await deskAdd(d)); } catch { continue; } }
+      done.push(d.id);
+    }
+    if (done.length) await deskAsk("", {done});
+  } catch {} finally { deskBusy = false; }
+  if (added.length) toast(added.length === 1 ? added[0].player + " added from Card Desk" : added.length + " cards added from Card Desk");
+}
+addEventListener("focus", () => deskPull()); document.addEventListener("visibilitychange", () => deskPull()); setInterval(deskPull, 60000);
 function maybeAutoRefresh(){ /* off: nothing updates unless you tap Update */ }
 })();
 </script>

@@ -18,6 +18,10 @@ const signedIn = new Promise(r => ready = r);
 const inv = /^#join=([\w-]{8,64})$/.exec(location.hash);
 if (inv) { put("slabbook.join", inv[1]); history.replaceState(null, "", location.pathname); }
 
+/* Card Desk opens .../slab-book/#deskkey=KEY once, so cards bought there can be added here. The key is saved with this account's settings. */
+const desk = /^#deskkey=([0-9a-f]{64})$/.exec(location.hash);
+if (desk) { put("slabbook.deskkey", desk[1]); history.replaceState(null, "", location.pathname); }
+
 /* ---------- Photos: private files opened with links that expire ---------- */
 let links = {};
 window.slabPhoto = id => links[id]?.u || "";
@@ -210,7 +214,9 @@ async function enter(user) {
   me = user; role = r.data; links = get("slabbook.links." + me.id, {});
   view = role === "friend" && get("slabbook.view", "shared") === "shared" ? "shared" : "mine";
   document.documentElement.classList.toggle("shared", view === "shared");
-  card(`<p>Opening your cards…</p>`); accountButton(); ready();
+  card(`<p>Opening your cards…</p>`);
+  const dk = get("slabbook.deskkey"); if (dk) { try { await setDoc("settings", "carddesk", { key: dk, at: Date.now() }); put("slabbook.deskkey", null); window.slabDeskNew = true; } catch {} }
+  accountButton(); ready();
 }
 async function signOut() { if (me) put("slabbook.links." + me.id, null); await sb.auth.signOut({ scope: "local" }); location.reload(); }
 
