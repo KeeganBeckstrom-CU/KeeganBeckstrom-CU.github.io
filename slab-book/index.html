@@ -753,7 +753,7 @@ html.shared #tab-add,html.shared #toDesk,html.shared .morelinks a[href="#logos"]
           <label class="f">Insert / subset<input id="c_insert"></label>
           <label class="f">Parallel<input id="c_parallel" placeholder="Base, Refractor, Silver…"></label>
           <label class="f">Serial #<input id="c_serial" placeholder="23/99"></label>
-          <label class="f">Autograph<select id="c_auto"><option>None</option><option>On-card</option><option>Sticker</option><option>Cut</option></select></label>
+          <label class="f">Autograph<select id="c_auto"><option value="None">No</option><option>Yes</option></select></label>
           <label class="f">Memorabilia<select id="c_relic"><option>None</option><option>Jersey / relic</option><option>Patch</option><option>Logoman / Shield</option></select></label>
           <label class="chk"><input type="checkbox" id="c_rookie"> Rookie / RC</label>
           <label class="chk"><input type="checkbox" id="c_licensed" checked> Officially licensed</label>
@@ -887,7 +887,7 @@ html.shared #tab-add,html.shared #toDesk,html.shared .morelinks a[href="#logos"]
 <script src="config.js?v=2"></script>
 <script src="backend.js?v=9"></script>
 <script src="prices.js?v=6"></script>
-<script src="crop.js?v=1"></script>
+<script src="crop.js?v=2"></script>
 <script>
 (() => {
 "use strict";
@@ -993,7 +993,7 @@ const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "nu
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 async function persist(card){
-  card.updatedAt = Date.now();
+  card.updatedAt = Date.now(); if (String(card.id).startsWith("cd-")) setTimeout(() => deskPull(true), 1200);
   if (colRef) { const data = JSON.parse(JSON.stringify(card)); delete data._frontUrl; delete data._backUrl; delete data._displayUrl; await colRef.doc(card.id).set(data); }
   else { const i = cards.findIndex(c => c.id === card.id); if (i < 0) cards.push(card); else cards[i] = card; lsSet(LS.cards, cards); render(); }
 }
@@ -1530,7 +1530,7 @@ function openSheet(id){
   const trendTxt = st?.trend == null ? "" : `<span style="color:var(${st.trend>=0?"--up":"--down"})">${st.trend>=0?"▲":"▼"} ${Math.abs(st.trend*100).toFixed(0)}% vs earlier</span>`;
   const err = false && c.comps?.lastError && c.comps.lastTry && (!c.comps.updatedAt || c.comps.lastTry > c.comps.updatedAt) ? `<div class="status err">Last automatic try (${ago(c.comps.lastTry)}): ${esc(c.comps.lastError)}</div>` : "";
   const line = [setText(c), c.number ? "#" + c.number : "", c.insert, c.parallel && c.parallel !== "Base" ? c.parallel : "", runLabel(c) ? "Numbered " + runLabel(c) + (String(c.serial).match(/^\s*(\d+)\s*\//) && runLabel(c) !== "1/1" ? " (yours is #" + String(c.serial).match(/^\s*(\d+)/)[1] + ")" : "") : "", c.rookie ? "RC" : ""].filter(Boolean).join(" · ");
-  const mem = [c.auto && c.auto !== "None" ? c.auto + " auto" : "", c.relic && c.relic !== "None" ? c.relic : ""].filter(Boolean).join(", ") || "—";
+  const mem = [c.auto && c.auto !== "None" ? "Autograph" : "", c.relic && c.relic !== "None" ? c.relic : ""].filter(Boolean).join(", ") || "—";
   $("#sheet").innerHTML = `<div class="in" style="${style}">
     <div class="hero"><div class="tm">${esc(t?.name || c.team || c.sport || "")}</div><div class="pl">${esc(c.player || "Unknown player")}</div><div class="ln">${esc(line)}</div>
       ${c.grader && c.grade ? `<div class="gbig${c.grader === "PSA" ? " psa" : ""}">${c.grader === "PSA" ? `<img src="${PSA_LOGO_RED}" alt="PSA">` : g?.logo ? `<img src="${esc(g.logo)}" alt="${esc(c.grader)}">` : `<span class="gn">${esc(c.grader)}</span>`}${esc(c.grade)}${c.cert ? `<span class="gn">#${esc(c.cert)}</span>` : ""}</div>` : `<div class="ln" style="margin-top:10px">RAW</div>`}
@@ -1634,7 +1634,7 @@ function openSheet(id){
 }
 function closeSheet(){ $("#sheet").hidden = true; $("#scrim").hidden = true; document.body.style.overflow = ""; openId = null; }
 function description(c){
-  return [listingTitle(c), "", `Card: ${setText(c)}${c.number ? " #" + c.number : ""}`, `Player: ${c.player || ""}${c.team ? " (" + c.team + ")" : ""}`, c.insert ? `Insert: ${c.insert}` : "", c.parallel ? `Parallel: ${c.parallel}` : "", c.serial ? `Serial numbered: ${c.serial}` : "", c.rookie ? "Rookie card" : "", c.auto && c.auto !== "None" ? `Autograph: ${c.auto}` : "", c.relic && c.relic !== "None" ? `Memorabilia: ${c.relic}` : "",
+  return [listingTitle(c), "", `Card: ${setText(c)}${c.number ? " #" + c.number : ""}`, `Player: ${c.player || ""}${c.team ? " (" + c.team + ")" : ""}`, c.insert ? `Insert: ${c.insert}` : "", c.parallel ? `Parallel: ${c.parallel}` : "", c.serial ? `Serial numbered: ${c.serial}` : "", c.rookie ? "Rookie card" : "", c.auto && c.auto !== "None" ? "Autographed" : "", c.relic && c.relic !== "None" ? `Memorabilia: ${c.relic}` : "",
     c.grader ? `Graded ${c.grader} ${c.grade}${c.cert ? ", cert #" + c.cert : ""}` : `Raw card. ${c.condition ? "Condition: " + c.condition : "See photos for condition."}`, "", "Ships in a penny sleeve and top-loader (or slab sleeve), bubble mailer, with tracking."].filter(x => x !== "").join("\n");
 }
 async function copy(t){ try { await navigator.clipboard.writeText(t); toast("Copied"); } catch { toast("Copy is blocked here. Select the text and copy it."); } }
@@ -1973,10 +1973,10 @@ async function openCropper(card){
   box.classList.toggle("busy", !had); cropErr(had ? "" : "Finding the card…"); box.hidden = false;
   if (!had) {
     let f = null;
-    try { await loadImg(src); await new Promise(r => setTimeout(r, 60)); if (run !== cRun) return; f = await window.slabCrop.find(src, slab); } catch {}
+    try { await loadImg(src); await new Promise(r => setTimeout(r, 60)); if (run !== cRun) return; f = await window.slabCrop.auto(src, slab); } catch {}
     if (run !== cRun) return;
-    if (f && f.score > .6) cq = f.q.map(p => p.slice());
-    box.classList.remove("busy"); $("#cApply").disabled = false; cropErr(f && f.score > .6 ? "" : "Couldn't spot the card. Drag the dots to its corners."); drawCrop();
+    if (f) cq = f.q.map(p => p.slice());
+    box.classList.remove("busy"); $("#cApply").disabled = false; cropErr(f ? "" : "Couldn't spot the card. Drag the dots to its corners."); drawCrop();
   }
   cStart = cq.map(p => p.slice()); stage.querySelector(".handle").focus({preventScroll: true});
 }
@@ -2028,6 +2028,7 @@ const updatePreview = () => { $("#preview").innerHTML = tileHTML(formCard()); };
 function loadForm(c){
   editing = c ? c.id : null; $("#addTitle").innerHTML = c ? "Edit card" : "Add a card";
   for (const k of F) { const el = $("#c_" + k); if (el) el.value = c?.[k] ?? (k==="auto"||k==="relic" ? "None" : k==="status" ? "In collection" : ""); }
+  $("#c_auto").value = c?.auto && c.auto !== "None" ? "Yes" : "None";
   $("#c_rookie").checked = !!c?.rookie; $("#c_licensed").checked = c ? c.licensed !== false : true;
   photos = {front:null, back:null, display:null};
   for (const side of ["front","back","display"]) setDrop(side, c ? imgSrc(c, side) : "");
@@ -2043,11 +2044,16 @@ function setDrop(side, src, tag){
   d.querySelector("img")?.remove();
   if (src) { const i = new Image(); i.src = src; i.alt = side + " photo"; d.prepend(i); d.classList.add("has"); } else d.classList.remove("has");
 }
+/* every front photo gets cropped; Crop photo changes it, and the full photo is always kept */
+async function cropFront(ps){
+  const p = photos.front; ps.textContent = "Cropping…"; await new Promise(r => setTimeout(r, 30));
+  try { const f = await window.slabCrop.auto(p.dataUrl, !!$("#c_grader").value); if (!f || photos.front !== p) return; const d = await warp(p.dataUrl, f.q); if (photos.front !== p || photos.display) return; d.auto = true; photos.display = d; lastCorners = f.q; setDrop("display", d.dataUrl, "Cropped"); } catch {}
+}
 async function takePhoto(side, f){
   const ps = $("#photoStatus"); ps.classList.remove("err");
   if (!f) return;
   ps.textContent = "Loading photo…";
-  try { photos[side] = await shrink(f); if (side === "front") { lastCorners = null; if (photos.display?.auto) { photos.display = null; setDrop("display", ""); } } setDrop(side, photos[side].dataUrl); syncCropBtn(); ps.textContent = ({front:"Front photo", back:"Back photo", display:"Collection image"})[side] + " ready."; updatePreview(); }
+  try { photos[side] = await shrink(f); if (side === "front") { lastCorners = null; if (photos.display?.auto) { photos.display = null; setDrop("display", ""); } } setDrop(side, photos[side].dataUrl); syncCropBtn(); if (side === "front" && !photos.display) await cropFront(ps); ps.textContent = ({front:"Front photo", back:"Back photo", display:"Collection image"})[side] + " ready."; updatePreview(); }
   catch { ps.classList.add("err"); ps.textContent = /hei[cf]/i.test((f.type||"") + (f.name||"")) ? "That's an HEIC photo this browser can't open. On iPhone, set Settings → Camera → Formats → Most Compatible, or send it as a JPEG." : "Couldn't open that photo. Try a JPEG or PNG."; }
 }
 for (const side of ["front","back","display"]) {
@@ -2073,11 +2079,11 @@ function chFill(m, by){
   for (const k of ["player", "year", "brand", "set", "number", "insert", "parallel"]) setF(k, f[k] || "");
   const sp = SPORTS.find(s => s.toLowerCase() === String(f.category).toLowerCase()); if (sp) setF("sport", sp);
   $("#c_rookie").checked = !!f.rookie;
-  if (!f.auto) setF("auto", "None"); else if ($("#c_auto").value === "None") setF("auto", "On-card");
+  setF("auto", f.auto ? "Yes" : "None");
   if (idCert) { const g = String(idCert.grader || "").toUpperCase(); setF("grader", ["PSA","BGS","SGC","CGC","TAG"].includes(g) ? g : "Other"); setF("grade", idCert.grade || ""); setF("cert", idCert.cert || ""); }
   const same = cards.find(c => !c.example && c.team && c.player && c.player.toLowerCase() === String(f.player).toLowerCase()); if (!$("#c_team").value && same) setF("team", same.team);
   pendingCh = {...m, by}; updatePreview();
-  const left = [!$("#c_team").value ? "team" : "", "serial number if it has one", f.auto ? "on-card or sticker auto" : ""].filter(Boolean).join(", ");
+  const left = [!$("#c_team").value ? "team" : "", "serial number if it has one"].filter(Boolean).join(" and ");
   $("#idStatus").innerHTML = `<span class="ai">Filled in from Card Hedge.</span> ${esc(m.name)} · ${esc(m.variant)}. Check it against your card, then add: ${esc(left)}.`;
 }
 function chPicks(open){
@@ -2114,13 +2120,13 @@ $("#identify").onclick = async () => {
   try {
     const r = await sample.json(
 `These photos show a sports trading card: image 1 is the FRONT${imgs.length > 1 ? ", image 2 is the BACK" : ""}. It may be raw or inside a grading slab (PSA, BGS, SGC, CGC, TAG). Identify it for a collector who wants to sell it.
-Read the back for year, set, card number, copyright line and manufacturer. Read any slab label for grade and cert number exactly. Look for serial numbering (e.g. 23/99), RC logos, refractor/prizm finishes, autographs (on-card vs sticker) and patches. Give the team's full current name (e.g. "Detroit Tigers").
+Read the back for year, set, card number, copyright line and manufacturer. Read any slab label for grade and cert number exactly. Look for serial numbering (e.g. 23/99), RC logos, refractor/prizm finishes, autographs and patches. Give the team's full current name (e.g. "Detroit Tigers").
 Also return "corners": the four corners of the card itself in image 1 as [x,y] fractions of that image's width and height (0 to 1), placed exactly on the card's printed edges, in order top-left, top-right, bottom-right, bottom-left of the card as it reads upright. If the card is in a slab or top-loader, mark the card inside it, not the holder or label.
 If it is in a grading slab, also return "slabLabel": the label text exactly as printed, with "left" as the list of text lines on the left side (top to bottom) and "num" (e.g. "#12") and "desc" (e.g. "MINT") from the right side.
 Estimate condition from the photos only (front centering like "55/45", corners, edges, surface) and an estimated raw grade range like "8-9" (empty if slabbed).
 Today is ${new Date().toISOString().slice(0,10)}. Licensing: Topps holds MLB, NBA (from Oct 2025) and NFL (from Apr 2026); Upper Deck holds NHL; Panini NBA/NFL cards after those dates are unlicensed.
 Reply with only JSON:
-{"player":"","team":"","sport":"${SPORTS.join("|")}","year":"","brand":"","set":"","number":"","insert":"","parallel":"Base or name","serial":"","rookie":true,"licensed":true,"auto":"None|On-card|Sticker|Cut","relic":"None|Jersey / relic|Patch|Logoman / Shield","grader":"PSA|BGS|SGC|CGC|TAG|Other or empty if raw","grade":"","cert":"","autograde":"","estgrade":"","center":"","condition":"one or two sentences","title":"eBay listing title, max 80 characters","query":"short eBay search phrase that finds sales of exactly this card in this grade","confidence_notes":"","corners":{"tl":[0.12,0.08],"tr":[0.88,0.08],"br":[0.88,0.92],"bl":[0.12,0.92]},"slabLabel":{"left":["2023 PRIZM","VICTOR WEMBANYAMA","EMERGENT-SILVER PRIZM"],"num":"#12","desc":"MINT"}}`,
+{"player":"","team":"","sport":"${SPORTS.join("|")}","year":"","brand":"","set":"","number":"","insert":"","parallel":"Base or name","serial":"","rookie":true,"licensed":true,"auto":"None|Yes","relic":"None|Jersey / relic|Patch|Logoman / Shield","grader":"PSA|BGS|SGC|CGC|TAG|Other or empty if raw","grade":"","cert":"","autograde":"","estgrade":"","center":"","condition":"one or two sentences","title":"eBay listing title, max 80 characters","query":"short eBay search phrase that finds sales of exactly this card in this grade","confidence_notes":"","corners":{"tl":[0.12,0.08],"tr":[0.88,0.08],"br":[0.88,0.92],"bl":[0.12,0.92]},"slabLabel":{"left":["2023 PRIZM","VICTOR WEMBANYAMA","EMERGENT-SILVER PRIZM"],"num":"#12","desc":"MINT"}}`,
       {images: imgs, modelTier:"default", cache:false});
     if (!r || typeof r !== "object") throw {code:"invalid_json"};
     for (const k of F) { if (r[k] == null || r[k] === "") continue; const el = $("#c_" + k); if (!el) continue; if (el.tagName === "SELECT" && ![...el.options].some(o => (o.value || o.text) === String(r[k]))) continue; el.value = String(r[k]); }
@@ -2356,6 +2362,18 @@ async function deskPhoto(id){
   const e = await fetch("https://i.ebayimg.com/images/g/" + id + "/s-l1600.jpg?gl=1"); if (e.ok) return await e.blob();
   if (e.status === 404) return null; throw new Error("photo");
 }
+async function autoCrop(c, src){
+  c.cropTried = true;
+  try { const f = await window.slabCrop.auto(src, !!c.grader); if (!f) return false; const w = await warp(src, f.q), sm = await shrink(w.blob, 1400, "image/jpeg", .82), up = await assets.upload(sm.blob, {type: "image/jpeg"}); c.displayAsset = up.id; c._displayUrl = up.url; return true; } catch { return false; }
+}
+/* cards saved earlier without a crop get one, one at a time */
+let cropBusy = false;
+async function cropMissing(){
+  if (cropBusy || !assets || !colRef || document.hidden || openId || !$("#view-add").hidden || !(window.slabOwner && window.slabOwner())) return;
+  const c = cards.find(x => !x.example && x.frontAsset && !x.displayAsset && !x.displayData && !x.cropTried); if (!c) return;
+  cropBusy = true; try { const n = {...c}; await autoCrop(n, window.slabPhoto(c.frontAsset)); if (cards.some(x => x.id === c.id && x.updatedAt === c.updatedAt && !x.displayAsset)) await saveQuiet(JSON.parse(JSON.stringify({...n, _frontUrl: undefined, _backUrl: undefined, _displayUrl: undefined}))); } catch {} finally { cropBusy = false; }
+}
+setInterval(cropMissing, 5000);
 async function deskAdd(d){
   const c = {id: d.id, createdAt: Date.now(), status: "In collection", licensed: true, source: "eBay, from Card Desk"};
   for (const k of F) if (c[k] == null) c[k] = d[k] == null ? "" : k === "cost" ? num(d[k]) : String(d[k]).slice(0, 200);
@@ -2366,10 +2384,27 @@ async function deskAdd(d){
   const img = d.img ? await deskPhoto(d.img) : null;
   if (img) {
     const front = await shrink(img, 1600, "image/jpeg", .82), up = await assets.upload(front.blob, {type: "image/jpeg"}); c.frontAsset = up.id; c._frontUrl = up.url;
-    /* crop only when the card's edges are clear; Crop photo on the card page fixes the rest */
-    try { const f = await window.slabCrop.find(front.dataUrl, !!c.grader); if (f && f.score >= .83) { const w = await warp(front.dataUrl, f.q), sm = await shrink(w.blob, 1400, "image/jpeg", .82), u2 = await assets.upload(sm.blob, {type: "image/jpeg"}); c.displayAsset = u2.id; c._displayUrl = u2.url; } } catch {}
+    await autoCrop(c, front.dataUrl);
   }
   await persist(c); return c;
+}
+/* Sold here or sold there: whichever side changed since they last agreed is copied to the other. If both changed, Card Desk wins, because it has the fees. */
+const soldSig = c => c && c.status === "Sold" && num(c.soldprice) != null ? (c.solddate || "") + "|" + num(c.soldprice).toFixed(2) : "";
+async function deskSold(list){
+  const set = [], agree = []; let n = 0;
+  for (const s of list) {
+    let c = cards.find(x => x.id === s.id); if (!c) continue;
+    const there = s.price != null ? (s.date || "") + "|" + Number(s.price).toFixed(2) : "", base = s.base || "";
+    if (c.status === "Sold" && num(c.soldprice) != null && !c.solddate) { c = {...c, solddate: new Date().toLocaleDateString("sv")}; await persist(c); }
+    const here = soldSig(c);
+    if (here === there) { if (base !== here) agree.push({id: s.id, sig: here}); continue; }
+    if (there !== base) {
+      const k = {...c}; if (there) { k.status = "Sold"; k.soldprice = Number(s.price); k.solddate = s.date || ""; k.listedon = s.where || k.listedon || ""; } else { k.status = "In collection"; k.soldprice = null; k.solddate = ""; }
+      await persist(k); agree.push({id: s.id, sig: there}); n++;
+    } else set.push({id: s.id, price: here ? num(c.soldprice) : null, date: here ? c.solddate : "", where: c.listedon || ""});
+  }
+  if (set.length || agree.length) await deskAsk("", {sold: set, agree});
+  if (n) toast(n === 1 ? "A sale from Card Desk was updated here" : n + " sales from Card Desk were updated here");
 }
 async function deskPull(force){
   if (!deskKey || !cardsIn || !assets || !colRef || deskBusy || document.hidden || (!force && Date.now() - deskLast < 20000)) return;
@@ -2377,11 +2412,13 @@ async function deskPull(force){
   try {
     const r = await deskAsk(""); if (r.status === 401) { deskKey = ""; toast("Card Desk needs connecting again: in Card Desk, tap More, then Slab Book."); return; }
     if (!r.ok) return;
-    for (const d of (await r.json()).cards || []) {
+    const j = await r.json();
+    for (const d of j.cards || []) {
       if (!cards.some(c => c.id === d.id)) { try { added.push(await deskAdd(d)); } catch { continue; } }
       done.push(d.id);
     }
     if (done.length) await deskAsk("", {done});
+    await deskSold(j.sold || []);
   } catch {} finally { deskBusy = false; }
   if (added.length) toast(added.length === 1 ? added[0].player + " added from Card Desk" : added.length + " cards added from Card Desk");
 }
