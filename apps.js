@@ -10,6 +10,10 @@ window.MF_BASE = "https://keeganbeckstrom-cu.github.io/";
 window.MF_CONTACT_SMS = "";
 
 window.MF_APPS = [
+  { id:"home-base", group:"Front Office", name:"Home Base", sub:"Runs every app · unlock code", icon:"home-base.png",
+    url:"home-base/", repo:"home-base", path:"app.js",
+    about:"Keegan's front office: every app in one launcher, with notes, priorities, checkups, a schedule and reminders. Private: it opens with an unlock code, once per device." },
+
   { id:"basepaths", group:"BigDawgz", name:"Basepaths", sub:"BigDawgz 12U team app", icon:"basepaths.png",
     url:"bigdawgz-dugout/", repo:"bigdawgz-dugout", test:"bigdawgz-dugout-next/", stats:"basepaths",
     about:"The BigDawgz 12U team app. Players get drills, homework, the Arcade and the Film Room; parents follow the schedule; coaches run the calendar, assign work and review video. Sign in as Player, Coach or Parent." },
