@@ -603,7 +603,7 @@ function about(){
   app.innerHTML=`<section class="band"><div class="wrap prim">${backBar('')}<h1>About The Record</h1>
   <h2>Who made this</h2><p class="lede">The Record was built with Claude, an AI made by Anthropic. Each story starts from a social media post that the owner of this site saved.</p>
   <h2 style="margin-top:28px">Who checked the facts</h2><p class="lede">Every claim was rated twice, separately. When the two ratings disagreed, a third look settled it. <mark>To confirm before this goes live: who did the rating.</mark></p>
-  <h2 style="margin-top:28px">See something wrong? Tell us</h2><p class="lede">If a fact, number or source here is wrong, we want to fix it. <mark>To add before this goes live: the link to report a mistake.</mark></p>
+  <h2 style="margin-top:28px">See something wrong? Tell us</h2><p class="lede">If a fact, number or source here is wrong, we want to fix it. Email <a href="mailto:keeganbeckstrom@gmail.com?subject=The%20Record%3A%20something%20is%20wrong">keeganbeckstrom@gmail.com</a> and say which page it is on. A link to a better source helps.</p>
   <h2 style="margin-top:28px">Fixes we have made</h2><ul class="tl">${FIXES.map(([d,x])=>`<li><b>${esc(d)}</b>${esc(x)}</li>`).join('')}</ul>
   <h2 style="margin-top:28px">Your privacy</h2><p class="lede">There is no sign in and we do not collect anything about you. If you change the sliders on the Rankings page, they are saved only on your device. Fonts come from Google, so Google can see that your device asked for them. Instagram loads only if you tap to show a post, and then Instagram can see your visit.</p>
   </div></section>`;
