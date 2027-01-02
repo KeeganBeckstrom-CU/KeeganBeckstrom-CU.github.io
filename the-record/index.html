@@ -293,6 +293,8 @@ const VERD={'accurate':['a','The post checks out'],'mostly accurate':['a','The p
 const verd=a=>{const v=VERD[a]||['u',a];return `<span class="pill verd-${v[0]}">${v[0]==='a'?ico('check'):''}${esc(v[1])}</span>`};
 function splitBar(R,Dm){const t=R[0]+R[1]+Dm[0]+Dm[1]||1;return `<div class="split" title="Republicans ${R[0]} yes, ${R[1]} no. Democrats ${Dm[0]} yes, ${Dm[1]} no"><i style="width:${100*R[0]/t}%;background:var(--R)"></i><i style="width:${100*R[1]/t}%;background:color-mix(in srgb,var(--R) 35%,var(--bg))"></i><i style="width:${100*Dm[1]/t}%;background:color-mix(in srgb,var(--D) 35%,var(--bg))"></i><i style="width:${100*Dm[0]/t}%;background:var(--D)"></i></div><div class="small"><span class="pR">Republicans: ${R[0]} yes, ${R[1]} no</span> · <span class="pD">Democrats: ${Dm[0]} yes, ${Dm[1]} no</span></div>`}
 function backBar(crumb){return `<div class="backbar"><button class="back" data-back>${ico('arrow')}Back</button>${crumb?`<span class="crumb">${crumb}</span>`:''}</div>`}
+/* Shown on every page about members or votes until the data covers the new Congress */
+const LASTCON='<div class="box nowbox" role="note" style="margin:0 0 18px"><b>Last Congress, January 2025 to January 2027.</b> A new Congress begins January 3, 2027, so some people shown here are no longer in office. New members will be added once they have votes.</div>';
 const img=(p,i)=>`img/${encodeURIComponent(p.code)}_${i}.jpg`;const PUB=true;
 
 /* ---------- HOME ---------- */
@@ -405,7 +407,7 @@ async function fillSplits(){
 async function congress(){
   loading(); const [H,S]=await Promise.all([get('H'),get('S')]);
   const states=Object.keys(ST);
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}<h1>Find your officials</h1>
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${LASTCON}<h1>Find your officials</h1>
   <p class="lede">Pick your state. You'll see your two senators and your House members. Tap a name to see every vote they cast, when they went against their own party, and who they vote like.</p>
   <div class="toolbar"><input type="search" id="q" placeholder="Search by name, e.g. Ocasio-Cortez or Cruz" aria-label="Search members"></div>
   <div id="res"></div>
@@ -421,7 +423,7 @@ async function stateView(st){
   const row=(m,ch,C)=>`<tr><td>${mlink(m,ch)}${isCurrent(m,C)?'':' <span class="mut small">(left office)</span>'}</td><td>${seat(m,ch)}</td><td class="num">${m.unity??'–'}%</td><td class="num">${m.cross}</td><td class="num">${m.eligible?Math.round(100*m.missed/m.eligible):0}%</td><td class="num">${m.dim1.toFixed(2)}</td></tr>`;
   const head=`<thead><tr><th>Member</th><th>Seat</th><th class="num">Sides with party</th><th class="num">Went against party</th><th class="num">Votes missed</th><th class="num">Left–right lean</th></tr></thead>`;
   const sen=S.members.filter(m=>m.state===st), hou=H.members.filter(m=>m.state===st).sort((a,b)=>a.district-b.district);
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#congress">All states</a>')}<h1>${esc(ST[st]||st)}</h1>
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#congress">All states</a>')}${LASTCON}<h1>${esc(ST[st]||st)}</h1>
   ${sen.length?`<h2>Senate</h2><div class="scroll"><table class="stack">${head}<tbody>${sen.map(m=>row(m,'S',S)).join('')}</tbody></table></div>`:''}
   <h2 style="margin-top:28px">House</h2><div class="scroll"><table class="stack">${head}<tbody>${hou.map(m=>row(m,'H',H)).join('')}</tbody></table></div>
   <p class="small mut"><b>Sides with party:</b> when Republicans and Democrats disagree, how often this person votes with their own side. <b>Left–right lean:</b> from -1 (most liberal) to +1 (most conservative), based on all their votes (Voteview's DW-NOMINATE score).</p></div></section>`;
@@ -438,7 +440,7 @@ async function member(ch,id){
   const others=C.members.filter(x=>Math.abs(x.dim1)<=1);
   const rank=1+others.filter(x=>x.dim1<m.dim1).length;
   app.innerHTML=`<section class="band"><div class="wrap">
-  ${backBar(`<a href="#st-${esc(m.state)}">${esc(ST[m.state]||m.state)}</a>`)}
+  ${backBar(`<a href="#st-${esc(m.state)}">${esc(ST[m.state]||m.state)}</a>`)}${LASTCON}
   <h1 class="mh1">${face(m,ch,84)} <span>${esc(nameFmt(m.name))}</span></h1>
   <p class="lede"><span class="p${plab(m)}">${plab(m)==='D'?'Democrat':plab(m)==='R'?'Republican':'Independent'}</span> · ${ch==='S'?'U.S. Senate':'U.S. House'} · ${seat(m,ch)}${isCurrent(m,C)?'':' · no longer in office'}</p>
   <div class="figs">
@@ -494,7 +496,7 @@ async function trends(){
   const catLeaders=catsAll.map(c=>{const list=act.filter(m=>m.bycat[c]&&m.bycat[c][0]>=5).map(m=>[m,m.bycat[c][1]/m.bycat[c][0],m.bycat[c][1]]).sort((a,b)=>b[1]-a[1]).slice(0,3);return [c,list,C.rollcalls.filter(r=>r.cat===c&&r.pl).length]}).filter(x=>x[1].length&&x[2]>=5);
   const unityParty=p=>{const l=act.filter(m=>m.side===p);return (l.reduce((a,m)=>a+m.unity,0)/l.length).toFixed(1)};
   const tbl=(list,cols)=>`<div class="scroll"><table><thead><tr><th>Member</th>${cols.map(c=>`<th class="num">${c[0]}</th>`).join('')}</tr></thead><tbody>${list.map(m=>`<tr><td>${mlink(m,ch)} <span class="small mut">${esc(m.state)}</span></td>${cols.map(c=>`<td class="num">${c[1](m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${LASTCON}
   <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-ch="H">House</button><button class="btn ${ch==='S'?'on':''}" data-ch="S">Senate</button></div>
   <h1>${C.partylineCount} of ${C.rollcalls.length} ${ch==='H'?'House':'Senate'} votes split the parties. Most members never cross.</h1>
   <div class="figs"><div class="fig1"><b>${unityParty('R')}%</b><span>how often the average Republican sides with their party</span></div><div class="fig1"><b>${unityParty('D')}%</b><span>how often the average Democrat sides with their party</span></div><div class="fig1"><b>${Math.round(100*C.partylineCount/C.rollcalls.length)}%</b><span>of all votes split Republicans against Democrats</span></div><div class="fig1"><b>${act.filter(m=>m.unity<90).length}</b><span>members who vote against their party more than 1 in 10 times</span></div></div>
@@ -520,7 +522,7 @@ async function trends(){
 let voteCh='H';
 async function votes(){
   loading(); const C=await get(voteCh); const ch=voteCh;
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}<h1>Every vote in Congress since January 2025</h1><p class="lede">Search any bill. Tap one to see how every member voted.</p>
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${LASTCON}<h1>Every vote in Congress since January 2025</h1><p class="lede">Search any bill. Tap one to see how every member voted.</p>
   <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-ch="H">House</button><button class="btn ${ch==='S'?'on':''}" data-ch="S">Senate</button>
   <input type="search" id="vq" placeholder="Search bill name or number" aria-label="Search votes"><select id="vc" aria-label="Issue"><option value="">All issues</option>${[...new Set(C.rollcalls.map(r=>r.cat))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select>
   <button class="btn" id="vb" aria-pressed="false">Only votes where some crossed party lines</button></div><div id="vt"></div><div class="toolbar"><button class="btn" id="vmore">Show more</button><span id="vcount" class="small mut"></span></div></div></section>`;
@@ -560,7 +562,7 @@ async function voteDetail(ch,n){
   const g={Y:[],N:[],M:[]}; for(const m of C.members){const c=C.votes[m.id][r.n-1]; if(c==='Y')g.Y.push(m); else if(c==='N')g.N.push(m); else if(c==='-')g.M.push(m)}
   const maj={R:r.R[0]>r.R[1]?'Y':'N',D:r.D[0]>r.D[1]?'Y':'N'};
   const col=(t,l,k)=>`<div><h3>${t} (${l.length})</h3><table><tbody>${l.sort((a,b)=>a.state.localeCompare(b.state)||a.name.localeCompare(b.name)).map(m=>`<tr><td>${mlink(m,ch)}</td><td>${esc(m.state)}</td><td>${k!=='M'&&r.pl&&maj[m.side]!==k?'<span class="x">against their party</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#votes">All votes</a>')}
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('<a href="#votes">All votes</a>')}${LASTCON}
   <h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(r.p||((r.bill||'Vote')+' '+(r.desc||'').slice(0,140)))}</h1>
   <p class="lede"><b>${esc(QP(r.q))}.</b> ${esc(r.result)} ${r.yea}-${r.nay} on ${esc(r.date)}.</p>
   <p class="small mut">${ch==='H'?'House':'Senate'} roll call ${r.n} · ${esc(r.bill||'')} · Official title: ${esc(r.desc||'')} · Official vote type: ${esc(r.q)}</p>
@@ -702,7 +704,7 @@ async function rankCongress(tabs){
   const keys=C.rollcalls.filter(r=>r.key);
   const SD=(P.saysDoes?.members||[]).filter(x=>x.ch===ch);
   const stOpts=[...new Set(C.members.map(m=>m.state))].filter(s=>!T.includes(s)).sort();
-  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}
+  app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}${LASTCON}
   <div class="toolbar"><button class="btn ${ch==='H'?'on':''}" data-rc="H">House</button><button class="btn ${ch==='S'?'on':''}" data-rc="S">Senate</button>
   <select id="rvt" aria-label="Which votes">${Object.entries(VTL).filter(([k])=>ch==='S'||k!=='nom').map(([k,l])=>`<option value="${k}" ${rankVT===k?'selected':''}>${l} (${nVT(k)})</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="rwt" ${rankWt?'checked':''}> Big and close votes count more</label>
