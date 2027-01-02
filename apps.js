@@ -10,7 +10,7 @@ window.MF_BASE = "https://keeganbeckstrom-cu.github.io/";
 window.MF_CONTACT_SMS = "";
 
 window.MF_APPS = [
-  { id:"home-base", group:"Front Office", name:"Home Base", sub:"Runs every app · unlock code", icon:"home-base.png",
+  { id:"home-base", group:"Just for me", name:"Home Base", sub:"Runs every app · unlock code", icon:"home-base.png",
     url:"home-base/", repo:"home-base", path:"app.js",
     about:"Keegan's front office: every app in one launcher, with notes, priorities, checkups, a schedule and reminders. Private: it opens with an unlock code, once per device." },
 
