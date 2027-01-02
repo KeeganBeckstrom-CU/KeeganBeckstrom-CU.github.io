@@ -602,7 +602,7 @@ const FIXES=[
 function about(){
   app.innerHTML=`<section class="band"><div class="wrap prim">${backBar('')}<h1>About The Record</h1>
   <h2>Who made this</h2><p class="lede">The Record was built with Claude, an AI made by Anthropic. Each story starts from a social media post that the owner of this site saved.</p>
-  <h2 style="margin-top:28px">Who checked the facts</h2><p class="lede">Every claim was rated twice, separately. When the two ratings disagreed, a third look settled it. <mark>To confirm before this goes live: who did the rating.</mark></p>
+  <h2 style="margin-top:28px">Who checked the facts</h2><p class="lede">Claude, an AI, did all of the fact checking and scoring. It rated every claim twice, separately, and when the two ratings disagreed, a third look settled it. No person double checked the results. AI can make mistakes, so open the source links and judge for yourself.</p>
   <h2 style="margin-top:28px">See something wrong? Tell us</h2><p class="lede">If a fact, number or source here is wrong, we want to fix it. Email <a href="mailto:keeganbeckstrom@gmail.com?subject=The%20Record%3A%20something%20is%20wrong">keeganbeckstrom@gmail.com</a> and say which page it is on. A link to a better source helps.</p>
   <h2 style="margin-top:28px">Fixes we have made</h2><ul class="tl">${FIXES.map(([d,x])=>`<li><b>${esc(d)}</b>${esc(x)}</li>`).join('')}</ul>
   <h2 style="margin-top:28px">Your privacy</h2><p class="lede">There is no sign in and we do not collect anything about you. If you change the sliders on the Rankings page, they are saved only on your device. Fonts come from Google, so Google can see that your device asked for them. Instagram loads only if you tap to show a post, and then Instagram can see your visit.</p>
@@ -624,14 +624,14 @@ function fcBox(s){const fc=s.fc;if(!fc)return '';
   <p class="small mut" style="margin:0 0 8px">What the post claims, checked one claim at a time.</p>
   <ul class="fcl">${fc.c.map(c=>{const v=FCV[c.v]||FCV.unproven;return `<li><span class="fcv ${v[2]}" aria-hidden="true">${v[0]}</span><div><b>${esc(c.t)}</b><div class="small"><b class="${v[2]}t">${v[1]}.</b> ${esc(c.n)} ${c.u?`<a href="${esc(c.u)}" rel="noopener">Source</a>`:''}</div></div></li>`}).join('')}</ul>
   ${fc.left?`<div class="left"><b>What the post left out:</b> ${esc(fc.left)}</div>`:''}
-  <p class="small mut" style="margin:8px 0 0"><a href="#about">Who checked this, and how to report a mistake</a>. Two fact-checkers rated each claim separately${fc.split?`; they disagreed on ${fc.split} here, and a third look settled it`:' and agreed on every one here'}.</p></div>`}
+  <p class="small mut" style="margin:8px 0 0"><a href="#about">Who checked this, and how to report a mistake</a>. Claude, an AI, rated each claim twice, separately${fc.split?`; the two ratings disagreed on ${fc.split} here, and a third look settled it`:', and the ratings agreed on every one here'}.</p></div>`}
 function sevBox(s){
   const sv=s.sv; if(!sv) return '';
   const v=sevOf(s);
   return `<div class="box plain sevbox"><div class="lab">${ico('chart')}How serious is it? ${scoreDot(v)}<span class="small mut">out of 100</span></div>
   <div class="facs">${FAC.map(([k,l,h],i)=>`<div class="fac"><span><b>${l}</b><span class="small mut">${h}</span></span><span class="fbar" aria-label="${sv.f[i]} out of 100"><i style="width:${sv.f[i]}%"></i></span><span class="num"><b>${sv.f[i]}</b></span></div>`).join('')}</div>
   <p class="small" style="margin:10px 0 0">${esc(sv.why||'')}</p>
-  <p class="small mut" style="margin:6px 0 0">Each part is scored 0 to 100 for the whole event as it stands today, not just the post. Two scorers rated it separately. ${sv.third?'They were 30 or more points apart on one part, so it got a third look.':'Their scores were averaged.'} You can change how much each part counts on the <a href="#rank">Rankings</a> page.</p></div>`;
+  <p class="small mut" style="margin:6px 0 0">Each part is scored 0 to 100 for the whole event as it stands today, not just the post. Claude, an AI, scored it twice, separately. ${sv.third?'The two scores were 30 or more points apart on one part, so it got a third look.':'The two scores were averaged.'} You can change how much each part counts on the <a href="#rank">Rankings</a> page.</p></div>`;
 }
 function covBox(s){
   const c=s.cov; if(!c) return s.covna?'<div class="covm small mut">This post is commentary or a long-running trend rather than one news event, so its coverage was not measured.</div>':'';
@@ -652,11 +652,11 @@ async function rankStories(tabs){
   const [S,P]=await Promise.all([get('stories'),get('primer')]); const M=P.method||{};
   app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}
   <h1>Which stories matter most?</h1>
-  <p class="lede">Every story is scored on a <b>five-part checklist</b>. Two scorers rated all ${S.length} stories separately, and stories where they disagreed got a third look. You decide how much each part counts.</p>
+  <p class="lede">Every story is scored on a <b>five-part checklist</b>. Claude, an AI, scored all ${S.length} stories twice, separately, and stories where the two scores were far apart got a third look. You decide how much each part counts.</p>
   <div class="card" style="margin-top:16px"><h3>${ico('chart')} How much should each part count? (0 to 100)</h3><div class="sliders">${FAC.map(([k,l,h])=>`<label class="sl"><span><b>${l}</b><span class="small mut">${h}</span></span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${k}" aria-label="Importance of ${l}, 0 to 100"><output id="wo-${k}">${W[k]}</output></label>`).join('')}</div>
   <p class="small mut" style="margin:8px 0 0">Default: rights and safety at 100, everything else at 50. <button class="btn small" id="wreset">Reset</button></p></div>
   <div id="rs-body"></div>
-  <p class="small mut" style="margin-top:24px">How the scores were made: two scorers separately rated every story 0 to 100 on each part, using written rules and judging the whole event as it stands on Dec. 7, 2026. On average they were ${M.diff||4} points apart; ${M.third||0} stories were 30 or more points apart on some part and got a third look. Coverage counts come from two Google News searches per story (a narrow one, and a broader one filtered to headlines that match the story) over its first week and a half; we use whichever finds more matching articles, capped at 100. Outlet lean labels follow AllSides-style ratings.</p>
+  <p class="small mut" style="margin-top:24px">How the scores were made: Claude, an AI, rated every story 0 to 100 on each part twice, separately, using written rules and judging the whole event as it stands on Dec. 7, 2026. On average the two scores were ${M.diff||4} points apart; ${M.third||0} stories were 30 or more points apart on some part and got a third look. Coverage counts come from two Google News searches per story (a narrow one, and a broader one filtered to headlines that match the story) over its first week and a half; we use whichever finds more matching articles, capped at 100. Outlet lean labels follow AllSides-style ratings.</p>
   </div></section>`;
   const draw=()=>{
     const sc=S.map(s=>({s,v:sevOf(s),n:s.cov?.n??null})).sort((a,b)=>b.v-a.v);
@@ -691,7 +691,7 @@ const ACC={'accurate':100,'mostly accurate':75,'missing context':50,'unverified'
 function acctTable(S){
   const acct={};S.forEach(s=>{const seen=new Set();(s.postinfo||[]).forEach(p=>{const a=p.full||p.acct;if(!a||seen.has(a))return;seen.add(a);(acct[a]=acct[a]||{n:0,t:0,bad:0,h:p.acct});acct[a].n++;acct[a].t+=ACC[s.accuracy]??50;if(['missing context','misleading'].includes(s.accuracy))acct[a].bad++})});
   const accts=Object.entries(acct).filter(([,v])=>v.n>=2).map(([k,v])=>({k,...v,avg:Math.round(v.t/v.n)})).sort((a,b)=>b.avg-a.avg||b.n-a.n);
-  return `<h2 style="margin-top:36px">How reliable are the accounts you follow?</h2><p class="small mut">Accounts with 2 or more saved posts. We fact-checked each post: checks out = 100, mostly = 75, leaves out context = 50, couldn't confirm = 40, misleading = 0.</p>
+  return `<h2 style="margin-top:36px">How reliable are the accounts you follow?</h2><p class="small mut">Accounts with 2 or more saved posts. Claude, an AI, fact-checked each post: checks out = 100, mostly = 75, leaves out context = 50, couldn't confirm = 40, misleading = 0.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Account</th><th class="num">Reliability</th><th class="num">Posts</th><th class="num">Left out context or misleading</th></tr></thead><tbody>${accts.map((a,i)=>`<tr><td>${i+1}</td><td><b>${esc(a.k)}</b> <span class="small mut">${esc(a.h||'')}</span></td><td class="num">${scoreDot(a.avg,'rk-rel')}</td><td class="num">${a.n}</td><td class="num">${a.bad}</td></tr>`).join('')}</tbody></table></div>`;
 }
 /* member metrics under a vote filter */
