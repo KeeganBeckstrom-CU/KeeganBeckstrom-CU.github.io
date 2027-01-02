@@ -97,6 +97,8 @@ mark{background:var(--hl);color:var(--hlink);padding:0 3px}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .slides img{flex:none;width:100%;scroll-snap-align:center;object-fit:cover}
 .igf{display:block;width:100%;height:560px;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--panel)}
+.igt{padding:28px 16px;text-align:center;background:var(--panel);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}.igt p{margin:10px 0 0}
+.rs{font-size:13px;color:var(--mut);margin-top:4px}.rs a{display:inline-block;padding:4px 0}
 .ig .ft{padding:10px 12px;font-size:15px}
 .dots{display:flex;gap:6px;justify-content:center;padding:6px}
 .dots button{width:30px;height:30px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}
@@ -229,6 +231,8 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:13px "Public 
 <main id="app"><div class="load">Loading the record…</div></main>
 <footer class="band"><div class="wrap">
 <p>Donation data: <a href="https://www.fec.gov/data/browse-data/?tab=bulk-data">Federal Election Commission</a> bulk records, 2025–2026 cycle. Voting data: <a href="https://voteview.com/data">Voteview</a>, 119th Congress roll calls through Dec 3, 2026, from official House and Senate records. Each story starts from a real social media post and checks it against public reporting; every claim links its source. Outlet lean labels follow the AllSides style. Independents are grouped with the party they vote with most. "Went against party" counts only votes where most Republicans and most Democrats voted opposite ways.</p>
+<p><a href="#about"><b>See something wrong? Tell us</b></a> · <a href="#about">About this site</a></p>
+<p>Privacy: we do not collect anything about you. Instagram loads only if you tap to show a post. Fonts come from Google.</p>
 <p>Built Dec 2026. Post images belong to their creators and link back to the original posts.</p>
 </div></footer>
 <script>
@@ -302,7 +306,7 @@ async function home(){
   loading(); const [S,H]=await Promise.all([get('stories'),get('H')]);
   const cnt=k=>S.filter(s=>s.folder===k).length;
   const cur=H.members.filter(m=>isCurrent(m,H)&&!['GU','DC','PR','VI','AS','MP'].includes(m.state));
-  const top=[...S].sort((a,b)=>sevOf(b)-sevOf(a)).slice(0,9);
+  const top=S.filter(s=>!unconf(s)).sort((a,b)=>sevOf(b)-sevOf(a)).slice(0,9);
   app.innerHTML=`<section class="band hero" style="--t:#111418"><div class="wrap">
   <h1>What the Trump administration did, explained simply</h1>
   <p class="lede">Real posts from the feed, checked against the facts. Each one tells you what happened, how the news covered it, and <mark>how it affects you</mark>. Then look up how your own members of Congress voted.</p>
@@ -319,7 +323,8 @@ async function home(){
   <p style="margin-top:16px"><a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="#congress">Find your officials</a></p></div></section>`;
   drawHemi(cur);
 }
-function storyCard(s){const f=FB(s.folder);const p=s.postinfo[0];return `<a class="scard" href="#s-${esc(s.id)}"><div class="tx"><span class="pill" style="background:${f[4]};color:#fff;align-self:flex-start">${esc(f[1])}</span><b>${esc(s.tldr||s.title)}</b>${verd(s.accuracy)}</div></a>`}
+const unconf=s=>s.accuracy==='unverified';
+function storyCard(s){const f=FB(s.folder);const p=s.postinfo[0];return `<a class="scard" href="#s-${esc(s.id)}"><div class="tx"><span class="pill" style="background:${f[4]};color:#fff;align-self:flex-start">${esc(f[1])}</span>${unconf(s)?verd(s.accuracy):''}<b>${esc(s.tldr||s.title)}</b>${unconf(s)?'':verd(s.accuracy)}</div></a>`}
 function drawHemi(mem){
   const s=document.getElementById('hsvg'); if(!s) return;
   const sorted=[...mem].sort((a,b)=>a.dim1-b.dim1);
@@ -345,7 +350,7 @@ async function folder(key){
   app.innerHTML=`<section class="band hero" style="--t:${f[4]}"><div class="wrap">${backBar('')}
   <div style="display:flex;gap:16px;align-items:center"><span class="ic big" style="--tc:#ffffff2e">${ico(f[3])}</span><h1 style="margin:0">${esc(f[1])}</h1></div>
   <p class="lede">${esc(f[2])}. ${list.length} stories, most important first. Tap one to see the post and the facts behind it.</p></div></section>
-  <section class="band"><div class="wrap"><div class="grid">${list.map(storyCard).join('')}</div></div></section>`;
+  <section class="band"><div class="wrap"><div class="grid">${list.filter(s=>!unconf(s)).map(storyCard).join('')}</div>${list.some(unconf)?`<h2 style="margin-top:40px">Could not confirm</h2><p class="mut">We looked and could not find proof of what ${list.filter(unconf).length===1?'this post claims':'these posts claim'}. Do not treat ${list.filter(unconf).length===1?'it':'them'} as fact.</p><div class="grid">${list.filter(unconf).map(storyCard).join('')}</div>`:''}</div></section>`;
 }
 
 /* ---------- STORY ---------- */
@@ -357,7 +362,7 @@ async function story(id){
   const md=s.media||{}; const lv=s.cov?covLevel(s.cov.n):Math.max(0,LEVELS.indexOf(md.level));
   const posts=s.postinfo.map((p,k)=>`<div class="ig" ${k?'style="position:static"':''}>
     <div class="hd"><span class="av">${esc((p.user||p.acct||'?').replace('@','')[0].toUpperCase())}</span><div><b>${esc(p.acct)}</b><div class="small mut">${esc(p.full||'')} · ${esc(p.date)}</div></div></div>
-    <iframe class="igf" loading="lazy" src="https://www.instagram.com/p/${encodeURIComponent(p.code)}/embed/" title="Instagram post by ${esc(p.acct)}" allowtransparency="true" scrolling="no"></iframe>
+    <div class="igt"><button class="btn" data-ig="${esc(p.code)}" data-acct="${esc(p.acct)}">Show the Instagram post</button><p class="small mut">Nothing loads from Instagram until you tap. After that, Instagram can see your visit.</p></div>
     <div class="ft">${p.type===2?'<b>▶ This post is a video.</b> ':''}<div class="cap">${esc(p.cap||p.gist||'')}</div><p style="margin:8px 0 0"><a href="https://www.instagram.com/p/${esc(p.code)}/" rel="noopener"><b>Open the original post on Instagram</b></a></p></div></div>`);
   const b=s.bill;
   const billHTML=b?`<div class="box plain"><div class="lab">${ico('capitol')}Where the bill went</div><p style="margin:0 0 8px"><b>${esc(b.number||'')}</b> ${esc(b.name||'')}${b.sponsor&&!/^not/i.test(b.sponsor)?` · introduced by ${esc(b.sponsor)}`:''}</p><p class="small"><b>Where it stands now:</b> ${esc(b.status||'')}</p>
@@ -371,7 +376,7 @@ async function story(id){
   <div class="story"><div>${posts[0]||''}</div>
   <div class="answer">
    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill" style="background:${f[4]};color:#fff">${ico(f[3])}${esc(f[1])}</span>${verd(s.accuracy)}<span class="small mut">${esc(s.date)}</span></div>
-   <h1 style="font-size:clamp(28px,3.6vw,40px);margin-top:12px">${esc(s.title)}</h1>
+   ${unconf(s)?'<div class="box nowbox" role="note"><b>Could not confirm.</b> We looked and could not find proof of what this post claims. Do not treat it as fact.</div>':''}<h1 style="font-size:clamp(28px,3.6vw,40px);margin-top:12px">${esc(s.title)}</h1>
    <p class="tldr">${esc(s.tldr||'')}</p>
    ${s.now?`<div class="box nowbox"><div class="lab">${ico('eye')}Where it stands now</div>${esc(s.now)}</div>`:''}
    <div class="box plain"><div class="lab">${ico('check')}What actually happened</div>${esc(s.simple||s.verified)}${s.full?`<details class="more"><summary>Read the full story</summary>${s.full.split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:''}</div>
@@ -573,19 +578,36 @@ async function voteDetail(ch,n){
 }
 
 /* ---------- PRIMER ---------- */
+/* Row sources: [[title, url, date checked], ...] */
+const rowSrc=l=>l&&l.length?`<div class="rs">${l.map(([t,u,on])=>`<a href="${esc(u)}" rel="noopener">Source: ${esc(t)}</a> · checked ${esc(on)}`).join('<br>')}</div>`:'';
 async function primer(){
   loading(); const P=await get('primer'); const c=P.congress_now||{};
   app.innerHTML=`<section class="band"><div class="wrap prim">${backBar('')}<h1>Politics 101: how this all works</h1>
   <p class="lede">A plain guide to the parties, how Congress votes, and how we got here.</p>
   <div class="vs" style="margin:18px 0"><div><b>House</b><p class="small">${esc(c.house)}</p></div><div><b>Senate</b><p class="small">${esc(c.senate)}</p></div><div class="w small">${esc(c.notes)}</div></div>
-  <h2>Where the parties stand</h2><div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Democrats</th><th>Republicans</th></tr></thead><tbody>${(P.party_positions||[]).map(x=>`<tr><td><b>${esc(x.issue)}</b></td><td>${esc(x.democrats)}</td><td>${esc(x.republicans)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Where the parties stand</h2><div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Democrats</th><th>Republicans</th></tr></thead><tbody>${(P.party_positions||[]).map(x=>`<tr><td><b>${esc(x.issue)}</b></td><td><div>${esc(x.democrats)}${rowSrc(x.srcD)}</div></td><td><div>${esc(x.republicans)}${rowSrc(x.srcR)}</div></td></tr>`).join('')}</tbody></table></div>
   ${(P.sections||[]).map(s=>`<h2 style="margin-top:32px">${esc(s.heading)}</h2><div class="sec">${sanitize(s.body_html)}</div>`).join('')}
-  <h2 style="margin-top:32px">Timeline</h2><ul class="tl">${(P.timeline||[]).map(t=>`<li><b>${esc(t.year)}</b>${esc(t.event)}</li>`).join('')}</ul>
+  <h2 style="margin-top:32px">Timeline</h2><ul class="tl">${(P.timeline||[]).map(t=>`<li><b>${esc(t.year)}</b>${esc(t.event)}${rowSrc(t.src)}</li>`).join('')}</ul>
   <details style="margin-top:20px"><summary>Sources</summary><ul class="src">${(P.sources||[]).map(x=>`<li><a href="${esc(x.url)}">${esc(x.title)}</a></li>`).join('')}</ul></details></div></section>`;
 }
 function sanitize(h){const t=document.createElement('template');t.innerHTML=String(h||'');const ok=new Set(['P','UL','OL','LI','B','STRONG','EM','I','A','BR']);
   const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!ok.has(c.tagName)){c.replaceWith(document.createTextNode(c.textContent));return}[...c.attributes].forEach(a=>{if(!(c.tagName==='A'&&a.name==='href'&&/^https?:/.test(a.value)))c.removeAttribute(a.name)});walk(c)}})};walk(t.content);const d=document.createElement('div');d.appendChild(t.content);return d.innerHTML}
 
+
+/* ---------- ABOUT ---------- */
+/* Newest first: [date, what was fixed] */
+const FIXES=[
+ ['January 2, 2027','Corrected 14 super PAC donor totals that were too low. The biggest: Koch Inc. and Stand Together Inc. each gave Americans for Prosperity Action $10 million more than we showed.']
+];
+function about(){
+  app.innerHTML=`<section class="band"><div class="wrap prim">${backBar('')}<h1>About The Record</h1>
+  <h2>Who made this</h2><p class="lede">The Record was built with Claude, an AI made by Anthropic. Each story starts from a social media post that the owner of this site saved.</p>
+  <h2 style="margin-top:28px">Who checked the facts</h2><p class="lede">Claude, an AI, did all of the fact checking and scoring. It rated every claim twice, separately, and when the two ratings disagreed, a third look settled it. No person double checked the results. AI can make mistakes, so open the source links and judge for yourself.</p>
+  <h2 style="margin-top:28px">See something wrong? Tell us</h2><p class="lede">If a fact, number or source here is wrong, we want to fix it. Email <a href="mailto:keeganbeckstrom@gmail.com?subject=The%20Record%3A%20something%20is%20wrong">keeganbeckstrom@gmail.com</a> and say which page it is on. A link to a better source helps.</p>
+  <h2 style="margin-top:28px">Fixes we have made</h2><ul class="tl">${FIXES.map(([d,x])=>`<li><b>${esc(d)}</b>${esc(x)}</li>`).join('')}</ul>
+  <h2 style="margin-top:28px">Your privacy</h2><p class="lede">There is no sign in and we do not collect anything about you. If you change the sliders on the Rankings page, they are saved only on your device. Fonts come from Google, so Google can see that your device asked for them. Instagram loads only if you tap to show a post, and then Instagram can see your visit.</p>
+  </div></section>`;
+}
 
 /* ---------- ROUTER ---------- */
 /* ---------- SCORING (v3) ---------- */
@@ -602,14 +624,14 @@ function fcBox(s){const fc=s.fc;if(!fc)return '';
   <p class="small mut" style="margin:0 0 8px">What the post claims, checked one claim at a time.</p>
   <ul class="fcl">${fc.c.map(c=>{const v=FCV[c.v]||FCV.unproven;return `<li><span class="fcv ${v[2]}" aria-hidden="true">${v[0]}</span><div><b>${esc(c.t)}</b><div class="small"><b class="${v[2]}t">${v[1]}.</b> ${esc(c.n)} ${c.u?`<a href="${esc(c.u)}" rel="noopener">Source</a>`:''}</div></div></li>`}).join('')}</ul>
   ${fc.left?`<div class="left"><b>What the post left out:</b> ${esc(fc.left)}</div>`:''}
-  <p class="small mut" style="margin:8px 0 0">Two fact-checkers rated each claim separately${fc.split?`; they disagreed on ${fc.split} here, and a third look settled it`:' and agreed on every one here'}.</p></div>`}
+  <p class="small mut" style="margin:8px 0 0"><a href="#about">Who checked this, and how to report a mistake</a>. Claude, an AI, rated each claim twice, separately${fc.split?`; the two ratings disagreed on ${fc.split} here, and a third look settled it`:', and the ratings agreed on every one here'}.</p></div>`}
 function sevBox(s){
   const sv=s.sv; if(!sv) return '';
   const v=sevOf(s);
   return `<div class="box plain sevbox"><div class="lab">${ico('chart')}How serious is it? ${scoreDot(v)}<span class="small mut">out of 100</span></div>
   <div class="facs">${FAC.map(([k,l,h],i)=>`<div class="fac"><span><b>${l}</b><span class="small mut">${h}</span></span><span class="fbar" aria-label="${sv.f[i]} out of 100"><i style="width:${sv.f[i]}%"></i></span><span class="num"><b>${sv.f[i]}</b></span></div>`).join('')}</div>
   <p class="small" style="margin:10px 0 0">${esc(sv.why||'')}</p>
-  <p class="small mut" style="margin:6px 0 0">Each part is scored 0 to 100 for the whole event as it stands today, not just the post. Two scorers rated it separately. ${sv.third?'They were 30 or more points apart on one part, so it got a third look.':'Their scores were averaged.'} You can change how much each part counts on the <a href="#rank">Rankings</a> page.</p></div>`;
+  <p class="small mut" style="margin:6px 0 0">Each part is scored 0 to 100 for the whole event as it stands today, not just the post. Claude, an AI, scored it twice, separately. ${sv.third?'The two scores were 30 or more points apart on one part, so it got a third look.':'The two scores were averaged.'} You can change how much each part counts on the <a href="#rank">Rankings</a> page.</p></div>`;
 }
 function covBox(s){
   const c=s.cov; if(!c) return s.covna?'<div class="covm small mut">This post is commentary or a long-running trend rather than one news event, so its coverage was not measured.</div>':'';
@@ -630,11 +652,11 @@ async function rankStories(tabs){
   const [S,P]=await Promise.all([get('stories'),get('primer')]); const M=P.method||{};
   app.innerHTML=`<section class="band"><div class="wrap">${backBar('')}${tabs}
   <h1>Which stories matter most?</h1>
-  <p class="lede">Every story is scored on a <b>five-part checklist</b>. Two scorers rated all ${S.length} stories separately, and stories where they disagreed got a third look. You decide how much each part counts.</p>
+  <p class="lede">Every story is scored on a <b>five-part checklist</b>. Claude, an AI, scored all ${S.length} stories twice, separately, and stories where the two scores were far apart got a third look. You decide how much each part counts.</p>
   <div class="card" style="margin-top:16px"><h3>${ico('chart')} How much should each part count? (0 to 100)</h3><div class="sliders">${FAC.map(([k,l,h])=>`<label class="sl"><span><b>${l}</b><span class="small mut">${h}</span></span><input type="range" min="0" max="100" step="5" value="${W[k]}" data-w="${k}" aria-label="Importance of ${l}, 0 to 100"><output id="wo-${k}">${W[k]}</output></label>`).join('')}</div>
   <p class="small mut" style="margin:8px 0 0">Default: rights and safety at 100, everything else at 50. <button class="btn small" id="wreset">Reset</button></p></div>
   <div id="rs-body"></div>
-  <p class="small mut" style="margin-top:24px">How the scores were made: two scorers separately rated every story 0 to 100 on each part, using written rules and judging the whole event as it stands on Dec. 7, 2026. On average they were ${M.diff||4} points apart; ${M.third||0} stories were 30 or more points apart on some part and got a third look. Coverage counts come from two Google News searches per story (a narrow one, and a broader one filtered to headlines that match the story) over its first week and a half; we use whichever finds more matching articles, capped at 100. Outlet lean labels follow AllSides-style ratings.</p>
+  <p class="small mut" style="margin-top:24px">How the scores were made: Claude, an AI, rated every story 0 to 100 on each part twice, separately, using written rules and judging the whole event as it stands on Dec. 7, 2026. On average the two scores were ${M.diff||4} points apart; ${M.third||0} stories were 30 or more points apart on some part and got a third look. Coverage counts come from two Google News searches per story (a narrow one, and a broader one filtered to headlines that match the story) over its first week and a half; we use whichever finds more matching articles, capped at 100. Outlet lean labels follow AllSides-style ratings.</p>
   </div></section>`;
   const draw=()=>{
     const sc=S.map(s=>({s,v:sevOf(s),n:s.cov?.n??null})).sort((a,b)=>b.v-a.v);
@@ -642,7 +664,7 @@ async function rankStories(tabs){
     const radar=sc.filter(x=>x.v>=45&&x.n!=null&&x.n<=12).sort((a,b)=>(b.v-a.v)||(a.n-b.n)).slice(0,10);
     const topics=FOLDERS.map(f=>{const l=sc.filter(x=>FB(x.s.folder)[0]===f[0]);return {f,n:l.length,tot:l.reduce((a,x)=>a+x.v,0),avg:l.length?l.reduce((a,x)=>a+x.v,0)/l.length:0,big:l.filter(x=>x.v>=60).length}}).filter(t=>t.n).sort((a,b)=>b.tot-a.tot);
     const tmax=topics[0].tot;
-    const row=(x,i)=>{const f=FB(x.s.folder);return `<a class="rk-row" href="#s-${esc(x.s.id)}"><span class="rk-n">${i+1}</span>${scoreDot(x.v)}<span class="rk-t"><b>${esc(x.s.tldr||x.s.title)}</b><span class="small"><span class="pill" style="background:${f[4]};color:#fff">${esc(f[1])}</span> <span class="mut">${x.n==null?'':`${x.n>=100?'100+':x.n} articles`}</span></span></span></a>`};
+    const row=(x,i)=>{const f=FB(x.s.folder);return `<a class="rk-row" href="#s-${esc(x.s.id)}"><span class="rk-n">${i+1}</span>${scoreDot(x.v)}<span class="rk-t">${unconf(x.s)?`<span>${verd(x.s.accuracy)}</span>`:''}<b>${esc(x.s.tldr||x.s.title)}</b><span class="small"><span class="pill" style="background:${f[4]};color:#fff">${esc(f[1])}</span> <span class="mut">${x.n==null?'':`${x.n>=100?'100+':x.n} articles`}</span></span></span></a>`};
     document.getElementById('rs-body').innerHTML=`
     <div class="two" style="margin-top:28px"><div><h2>Most serious</h2><div class="rk-list">${sc.slice(0,15).map(row).join('')}</div></div>
     <div><h2>${ico('eye')} Serious but under the radar</h2><p class="small mut">Scored 45 or higher, but 12 or fewer news articles in its first week and a half.</p><div class="rk-list">${radar.map(row).join('')||'<p class="mut">None with these weights.</p>'}</div></div></div>
@@ -669,7 +691,7 @@ const ACC={'accurate':100,'mostly accurate':75,'missing context':50,'unverified'
 function acctTable(S){
   const acct={};S.forEach(s=>{const seen=new Set();(s.postinfo||[]).forEach(p=>{const a=p.full||p.acct;if(!a||seen.has(a))return;seen.add(a);(acct[a]=acct[a]||{n:0,t:0,bad:0,h:p.acct});acct[a].n++;acct[a].t+=ACC[s.accuracy]??50;if(['missing context','misleading'].includes(s.accuracy))acct[a].bad++})});
   const accts=Object.entries(acct).filter(([,v])=>v.n>=2).map(([k,v])=>({k,...v,avg:Math.round(v.t/v.n)})).sort((a,b)=>b.avg-a.avg||b.n-a.n);
-  return `<h2 style="margin-top:36px">How reliable are the accounts you follow?</h2><p class="small mut">Accounts with 2 or more saved posts. We fact-checked each post: checks out = 100, mostly = 75, leaves out context = 50, couldn't confirm = 40, misleading = 0.</p>
+  return `<h2 style="margin-top:36px">How reliable are the accounts you follow?</h2><p class="small mut">Accounts with 2 or more saved posts. Claude, an AI, fact-checked each post: checks out = 100, mostly = 75, leaves out context = 50, couldn't confirm = 40, misleading = 0.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Account</th><th class="num">Reliability</th><th class="num">Posts</th><th class="num">Left out context or misleading</th></tr></thead><tbody>${accts.map((a,i)=>`<tr><td>${i+1}</td><td><b>${esc(a.k)}</b> <span class="small mut">${esc(a.h||'')}</span></td><td class="num">${scoreDot(a.avg,'rk-rel')}</td><td class="num">${a.n}</td><td class="num">${a.bad}</td></tr>`).join('')}</tbody></table></div>`;
 }
 /* member metrics under a vote filter */
@@ -767,6 +789,7 @@ function sdBlock(SD,C,ch){
 
 async function addSD(ch,id){const P=await get('primer');const C=await get(ch);const x=(P.saysDoes?.members||[]).find(z=>z.ch===ch&&String(z.id)===String(id));if(!x)return;const sec=document.createElement('section');sec.className='band';sec.innerHTML=`<div class="wrap"><h2>${ico('mega')} Says vs. does</h2><p class="small mut">What they said publicly about key bills from your posts, next to how they voted.</p>${sdBlock([x],C,ch)}</div>`;app.appendChild(sec)}
 const scrollMem={}; let curHash=location.hash.slice(1)||'home';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ig]');if(!b)return;const f=document.createElement('iframe');f.className='igf';f.src=`https://www.instagram.com/p/${encodeURIComponent(b.dataset.ig)}/embed/`;f.title=`Instagram post by ${b.dataset.acct}`;f.setAttribute('allowtransparency','true');f.setAttribute('scrolling','no');f.tabIndex=-1;b.closest('.igt').replaceWith(f);f.focus()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-back]')){if(history.length>1)history.back();else location.hash='home'}});
 /* ---------- MONEY ---------- */
 const DK={super:['Super PAC','#111827'],co:['Company','#2563eb'],trade:['Industry trade group','#7c3aed'],union:['Labor union','#d97706'],member:['Membership or issue group','#0d9488'],coop:['Co-op','#65a30d'],pol:["Another politician's PAC",'#db2777'],party:['Party committee','#475569'],other:['Other PAC','#94a3b8']};
@@ -845,8 +868,8 @@ async function addMoney(ch,id){const MI=await moneyIdx();const D=MI.D;const e=MI
   draw();sec.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{fk=fk===b.dataset.ik?'':b.dataset.ik;sec.querySelectorAll('[data-ik]').forEach(x=>x.classList.toggle('on',x.dataset.ik===fk));lim=10;draw()});
   document.getElementById('dq').oninput=ev=>{q=ev.target.value.toLowerCase().trim();draw()};
 }
-function fundersBox(i,MI){const P=cache.primer||{};const fu=(P.funders||{})[i];if(!fu||!fu.length)return '';const mx=fu[0][1];const fk=s=>s.toLowerCase().replace(/[^a-z]/g,'');const par=P.fundersByName||{};
-  return `<h2 style="margin-top:24px">Who funds this super PAC</h2><p class="small mut">Its biggest funders this election cycle, from its largest receipts in FEC records. Smaller donors are not listed.</p><div class="hbs">${fu.map(([n,a])=>{const pp=par[fk(n)];return hbar(`<b>${esc(n)}</b>${pp?`<div class="small mut">which is funded mainly by ${pp.slice(0,3).map(([pn,pa])=>`${esc(pn)} (${usdS(pa)})`).join(', ')}</div>`:''}`,a,mx,'#111827')}).join('')}</div>`}
+function fundersBox(i,MI){const P=cache.primer||{};const fu=(P.funders||{})[i];if(!fu||!fu.length)return '';const mx=fu[0][1];const fk=s=>s.toLowerCase().replace(/[^a-z]/g,'');const par=P.fundersByName||{};const fs=P.funderSrc||{};const fl=(k,n)=>{const z=fs[k+'|'+n]||fs[k];return z?` <a class="small" href="https://www.fec.gov/data/receipts/?${esc(z[0])}" rel="noopener">FEC record</a> <span class="small mut">checked ${esc(z[1])}</span>`:''};const me=fk(MI.D[i][0]);
+  return `<h2 style="margin-top:24px">Who funds this super PAC</h2><p class="small mut">Its biggest funders this election cycle, from its largest receipts in FEC records. Smaller donors are not listed.</p><div class="hbs">${fu.map(([n,a])=>{const pp=par[fk(n)];return hbar(`<b>${esc(n)}</b>${fl(me,fk(n))}${pp?`<div class="small mut">which is funded mainly by ${pp.slice(0,3).map(([pn,pa])=>`${esc(pn)} (${usdS(pa)})`).join(', ')}${fl(fk(n))}</div>`:''}`,a,mx,'#111827')}).join('')}</div>`}
 function donorSide(xr){let R=0,Dm=0;xr.forEach(([m,,f,a])=>{if(m.side==='R'){R+=f;Dm+=a}else{Dm+=f;R+=a}});return {R,D:Dm}}
 async function donor(i){loading();const MI=await moneyIdx();const {g,x,D}=MI;const d=D[i];if(!d){app.innerHTML='<div class="load">Donor not found.</div>';return}
   const rows=(g[i]||[]).slice().sort((a,b)=>b[2]-a[2]);const tot=rows.reduce((a,r)=>a+r[2],0);const sp={R:0,D:0};rows.forEach(([m,,a])=>{sp[m.side==='R'?'R':'D']+=a});
@@ -941,6 +964,7 @@ async function route(){
     else if(m=h.match(/^cmp(d?)(?:-(.+))?$/)) await compare(m[2],m[1]?'d':'p');
     else if(m=h.match(/^d-(\d+)$/)) await donor(+m[1]);
     else if(h==='primer') await primer();
+    else if(h==='about') about();
     else await home();
     await fillSplits();
     requestAnimationFrame(()=>window.scrollTo(0,scrollMem[h]||0));
